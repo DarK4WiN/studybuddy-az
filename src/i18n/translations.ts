@@ -104,6 +104,7 @@ export interface Translations {
     operationNotAllowed: string;
     networkError: string;
     redirectFailed: string;
+    redirectSignInBtn: string;
     openNewTab: string;
     googleSignInError: string;
   };
@@ -635,6 +636,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       networkError: 'Şəbəkə xətası baş verdi. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.',
       redirectFailed:
         'Brauzer Google giriş sessiyasını saxlamadı (üçüncü tərəf cookie/storage məhdudiyyəti). Zəhmət olmasa pop-up icazəsini aktiv edib yenidən daxil olun.',
+      redirectSignInBtn: 'Pop-up olmadan daxil ol (yönləndirmə ilə)',
       openNewTab: 'Yeni pəncərədə aç',
       googleSignInError: 'Google ilə giriş zamanı xəta baş verdi.',
     },
@@ -1266,6 +1268,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       networkError: 'A network error occurred. Check your internet connection and try again.',
       redirectFailed:
         'Your browser did not preserve the Google sign-in session (third-party cookie/storage restriction). Please allow popups for this site and sign in again.',
+      redirectSignInBtn: 'Sign in without popup (redirect)',
       openNewTab: 'Open in new tab',
       googleSignInError: 'An error occurred during Google sign-in.',
     },
@@ -1891,6 +1894,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       networkError: 'Ошибка сети. Проверьте подключение к интернету и попробуйте снова.',
       redirectFailed:
         'Браузер не сохранил сессию Google (ограничение сторонних cookie/storage). Разрешите всплывающие окна для сайта и войдите снова.',
+      redirectSignInBtn: 'Войти без pop-up (перенаправление)',
       openNewTab: 'Открыть в новой вкладке',
       googleSignInError: 'Ошибка при входе через Google.',
     },

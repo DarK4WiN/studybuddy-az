@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ExternalLink, Loader2, ShieldCheck, X } from 'lucide-react';
-import { signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth';
+import { signInWithPopup, signOut } from 'firebase/auth';
 import { UNIVERSITIES } from '../data/seed';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
@@ -8,9 +8,8 @@ import {
   formatAuthError,
   isCrossOriginAuthDomain,
   isEmbeddedIframe,
-  REDIRECT_PENDING_KEY,
 } from '../lib/authError';
-import { auth, FIREBASE_AUTH_DOMAIN, googleProvider } from '../lib/firebase';
+import { auth, FIREBASE_AUTH_DOMAIN, googleProvider, startGoogleRedirectSignIn } from '../lib/firebase';
 import {
   checkIsAdminInFirestore,
   createUserProfileInFirestore,
@@ -99,15 +98,30 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
       const code = extractFirebaseErrorCode(err);
       if (code === 'auth/popup-blocked') {
         if (!isEmbeddedIframe() && !isCrossOriginAuthDomain(FIREBASE_AUTH_DOMAIN)) {
-          sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
-          await signInWithRedirect(auth, googleProvider);
-          return;
+          try {
+            await startGoogleRedirectSignIn();
+            return;
+          } catch (redirectErr) {
+            console.error('Google redirect fallback error:', redirectErr);
+          }
         }
         setIsPopupBlocked(true);
       }
       console.error('Google sign-in error:', err);
       setError(formatAuthError(err, t.errors, window.location.hostname));
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRedirectFallback = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      await startGoogleRedirectSignIn();
+    } catch (err) {
+      console.error('Google redirect sign-in error:', err);
+      setError(formatAuthError(err, t.errors, window.location.hostname));
       setLoading(false);
     }
   };
@@ -242,6 +256,16 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
               {error && (
                 <div role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-lg space-y-2">
                   <p>{error}</p>
+                  {isPopupBlocked && !isEmbeddedIframe() && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={handleRedirectFallback}
+                      className="w-full py-2 px-3 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                    >
+                      {t.errors.redirectSignInBtn}
+                    </button>
+                  )}
                   {isPopupBlocked && isEmbeddedIframe() && (
                     <a
                       href={window.location.href}

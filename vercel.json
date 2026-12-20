@@ -12,6 +12,14 @@
   ],
   "rewrites": [
     {
+      "source": "/__/auth/(.*)",
+      "destination": "https://seventh-jet-v4flp.firebaseapp.com/__/auth/$1"
+    },
+    {
+      "source": "/__/firebase/init.json",
+      "destination": "https://seventh-jet-v4flp.firebaseapp.com/__/firebase/init.json"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

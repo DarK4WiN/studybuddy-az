@@ -1,9 +1,25 @@
 import { initializeApp } from 'firebase/app';
-import { browserLocalPersistence, getAuth, GoogleAuthProvider, setPersistence } from 'firebase/auth';
+import {
+  browserLocalPersistence,
+  getAuth,
+  GoogleAuthProvider,
+  setPersistence,
+  signInWithRedirect,
+} from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { REDIRECT_PENDING_KEY } from './authError';
 
-const app = initializeApp(firebaseConfig);
+const envAuthDomain =
+  typeof import.meta.env?.VITE_FIREBASE_AUTH_DOMAIN === 'string'
+    ? import.meta.env.VITE_FIREBASE_AUTH_DOMAIN.trim()
+    : '';
+const resolvedAuthDomain = envAuthDomain || firebaseConfig.authDomain;
+
+const app = initializeApp({
+  ...firebaseConfig,
+  authDomain: resolvedAuthDomain,
+});
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 void setPersistence(auth, browserLocalPersistence).catch(() => {
@@ -11,7 +27,17 @@ void setPersistence(auth, browserLocalPersistence).catch(() => {
 });
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
-export const FIREBASE_AUTH_DOMAIN = firebaseConfig.authDomain;
+export const FIREBASE_AUTH_DOMAIN = resolvedAuthDomain;
+
+export async function startGoogleRedirectSignIn(): Promise<void> {
+  sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
+  try {
+    await signInWithRedirect(auth, googleProvider);
+  } catch (err) {
+    sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+    throw err;
+  }
+}
 
 export enum OperationType {
   CREATE = 'create',

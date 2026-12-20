@@ -6,7 +6,8 @@ import type { UserAccount } from '../types';
 
 interface AdminLoginGateProps {
   currentUser: UserAccount | null;
-  onGoogleAdminSignIn: () => Promise<{ ok: boolean; error?: string }>;
+  onGoogleAdminSignIn: () => Promise<{ ok: boolean; error?: string; code?: string }>;
+  onGoogleAdminRedirectSignIn: () => Promise<{ ok: boolean; error?: string }>;
   onLogoutCurrent: () => void;
   onGoHome: () => void;
 }
@@ -14,22 +15,40 @@ interface AdminLoginGateProps {
 export function AdminLoginGate({
   currentUser,
   onGoogleAdminSignIn,
+  onGoogleAdminRedirectSignIn,
   onLogoutCurrent,
   onGoHome,
 }: AdminLoginGateProps) {
   const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [isPopupBlocked, setIsPopupBlocked] = useState(false);
 
   const handleSignIn = async () => {
     setError('');
+    setIsPopupBlocked(false);
     setLoading(true);
     try {
       const result = await onGoogleAdminSignIn();
       if (!result.ok) {
+        setIsPopupBlocked(result.code === 'auth/popup-blocked');
         setError(result.error || t.adminGate.noPermission);
       }
     } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRedirectFallback = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const result = await onGoogleAdminRedirectSignIn();
+      if (!result.ok) {
+        setError(result.error || t.adminGate.noPermission);
+        setLoading(false);
+      }
+    } catch {
       setLoading(false);
     }
   };
@@ -87,7 +106,17 @@ export function AdminLoginGate({
             {error && (
               <div role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-lg space-y-2">
                 <p>{error}</p>
-                {error === t.errors.popupBlocked && isEmbeddedIframe() && (
+                {isPopupBlocked && !isEmbeddedIframe() && (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleRedirectFallback}
+                    className="w-full py-2 px-3 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    {t.errors.redirectSignInBtn}
+                  </button>
+                )}
+                {isPopupBlocked && isEmbeddedIframe() && (
                   <a
                     href={window.location.href}
                     target="_blank"

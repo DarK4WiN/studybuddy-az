@@ -8,7 +8,6 @@ import {
   getRedirectResult,
   onAuthStateChanged,
   signInWithPopup,
-  signInWithRedirect,
   signOut,
   type User as FirebaseUser,
 } from 'firebase/auth';
@@ -26,7 +25,13 @@ import {
   isEmbeddedIframe,
   REDIRECT_PENDING_KEY,
 } from './lib/authError';
-import { auth, FIREBASE_AUTH_DOMAIN, googleProvider, testConnection } from './lib/firebase';
+import {
+  auth,
+  FIREBASE_AUTH_DOMAIN,
+  googleProvider,
+  startGoogleRedirectSignIn,
+  testConnection,
+} from './lib/firebase';
 import {
   checkIsAdminInFirestore,
   createUserProfileInFirestore,
@@ -338,7 +343,7 @@ export default function App() {
     setToast(t.toasts.loggedOut);
   };
 
-  const handleGoogleAdminSignIn = async (): Promise<{ ok: boolean; error?: string }> => {
+  const handleGoogleAdminSignIn = async (): Promise<{ ok: boolean; error?: string; code?: string }> => {
     try {
       const cred = await signInWithPopup(auth, googleProvider);
       const fbUser = cred.user;
@@ -392,11 +397,28 @@ export default function App() {
         !isEmbeddedIframe() &&
         !isCrossOriginAuthDomain(FIREBASE_AUTH_DOMAIN)
       ) {
-        sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
-        await signInWithRedirect(auth, googleProvider);
-        return { ok: true };
+        try {
+          await startGoogleRedirectSignIn();
+          return { ok: true };
+        } catch (redirectErr) {
+          console.error('Google admin redirect fallback error:', redirectErr);
+        }
       }
       console.error('Google admin sign-in error:', err);
+      return {
+        ok: false,
+        error: formatAuthError(err, t.errors, window.location.hostname),
+        code: code ?? undefined,
+      };
+    }
+  };
+
+  const handleGoogleAdminRedirectSignIn = async (): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      await startGoogleRedirectSignIn();
+      return { ok: true };
+    } catch (err) {
+      console.error('Google admin redirect sign-in error:', err);
       return {
         ok: false,
         error: formatAuthError(err, t.errors, window.location.hostname),
@@ -909,6 +931,7 @@ export default function App() {
             <AdminLoginGate
               currentUser={currentUser}
               onGoogleAdminSignIn={handleGoogleAdminSignIn}
+              onGoogleAdminRedirectSignIn={handleGoogleAdminRedirectSignIn}
               onLogoutCurrent={() => void handleLogout()}
               onGoHome={() => navigate('/')}
             />
