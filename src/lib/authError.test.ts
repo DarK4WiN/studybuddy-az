@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { extractFirebaseErrorCode, formatAuthError } from './authError.ts';
+import { extractFirebaseErrorCode, formatAuthError, isCrossOriginAuthDomain } from './authError.ts';
 
 const msgs = {
   popupClosed: 'CLOSED',
@@ -34,4 +34,8 @@ test('formatAuthError maps known Firebase Auth codes and appends unknown codes',
   assert.equal(formatAuthError({ code: 'auth/operation-not-allowed' }, msgs, 'example.com'), 'DISABLED');
   assert.equal(formatAuthError({ code: 'auth/network-request-failed' }, msgs, 'example.com'), 'NET');
   assert.equal(formatAuthError({ code: 'auth/internal-error' }, msgs, 'example.com'), 'GENERIC (auth/internal-error)');
+});
+
+test('isCrossOriginAuthDomain treats missing window safely as cross-origin', () => {
+  assert.equal(isCrossOriginAuthDomain('seventh-jet-v4flp.firebaseapp.com'), true);
 });

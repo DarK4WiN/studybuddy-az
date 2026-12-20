@@ -19,8 +19,14 @@ import { Header } from './components/Header';
 import { createSeedState } from './data/seed';
 import { useLanguage } from './i18n/LanguageContext';
 import { TRANSLATIONS, translateDayFull } from './i18n/translations';
-import { extractFirebaseErrorCode, formatAuthError, isEmbeddedIframe } from './lib/authError';
-import { auth, googleProvider, testConnection } from './lib/firebase';
+import {
+  extractFirebaseErrorCode,
+  formatAuthError,
+  isCrossOriginAuthDomain,
+  isEmbeddedIframe,
+  REDIRECT_PENDING_KEY,
+} from './lib/authError';
+import { auth, FIREBASE_AUTH_DOMAIN, googleProvider, testConnection } from './lib/firebase';
 import {
   checkIsAdminInFirestore,
   createUserProfileInFirestore,
@@ -141,12 +147,23 @@ export default function App() {
     })();
   }, []);
 
-  // Handle errors from Google redirect sign-in fallback
+  // Handle errors or silently dropped sessions from Google redirect sign-in
   useEffect(() => {
-    void getRedirectResult(auth).catch((err) => {
-      console.error('Google redirect sign-in error:', err);
-      setToast(formatAuthError(err, t.errors, window.location.hostname));
-    });
+    void getRedirectResult(auth)
+      .then((result) => {
+        const wasPending = sessionStorage.getItem(REDIRECT_PENDING_KEY) === '1';
+        if (wasPending) {
+          sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+          if (!result?.user && !auth.currentUser) {
+            setToast(t.errors.redirectFailed);
+          }
+        }
+      })
+      .catch((err) => {
+        sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+        console.error('Google redirect sign-in error:', err);
+        setToast(formatAuthError(err, t.errors, window.location.hostname));
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -178,14 +195,18 @@ export default function App() {
           setPendingGoogle(null);
           setCurrentUser(resolved);
           setState((prev) => ({ ...prev, currentUserId: resolved.id }));
-          const scoped = await fetchScopedCollections(fbUser.uid, isAdmin);
-          setState((prev) => ({
-            ...prev,
-            users: isAdmin ? scoped.users : [resolved],
-            bookings: scoped.bookings,
-            payments: scoped.payments,
-            waitlist: isAdmin ? scoped.waitlist : [],
-          }));
+          try {
+            const scoped = await fetchScopedCollections(fbUser.uid, isAdmin);
+            setState((prev) => ({
+              ...prev,
+              users: isAdmin ? scoped.users : [resolved],
+              bookings: scoped.bookings,
+              payments: scoped.payments,
+              waitlist: isAdmin ? scoped.waitlist : [],
+            }));
+          } catch (scopedErr) {
+            console.error('Scoped collections warning:', scopedErr);
+          }
         } else if (isAdmin) {
           const adminUser: UserAccount = {
             id: fbUser.uid,
@@ -203,14 +224,18 @@ export default function App() {
           setPendingGoogle(null);
           setCurrentUser(adminUser);
           setState((prev) => ({ ...prev, currentUserId: adminUser.id }));
-          const scoped = await fetchScopedCollections(fbUser.uid, true);
-          setState((prev) => ({
-            ...prev,
-            users: scoped.users,
-            bookings: scoped.bookings,
-            payments: scoped.payments,
-            waitlist: scoped.waitlist,
-          }));
+          try {
+            const scoped = await fetchScopedCollections(fbUser.uid, true);
+            setState((prev) => ({
+              ...prev,
+              users: scoped.users,
+              bookings: scoped.bookings,
+              payments: scoped.payments,
+              waitlist: scoped.waitlist,
+            }));
+          } catch (scopedErr) {
+            console.error('Admin scoped collections warning:', scopedErr);
+          }
         } else {
           // Signed in with Google but hasn't finished university profile onboarding yet
           setCurrentUser(null);
@@ -222,8 +247,8 @@ export default function App() {
           });
           setAuthOpen(true);
         }
-      } catch {
-        setCurrentUser(null);
+      } catch (err) {
+        console.error('Auth state sync error:', err);
       } finally {
         setAuthReady(true);
       }
@@ -244,7 +269,7 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 3200);
+    const timer = window.setTimeout(() => setToast(null), 5000);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
@@ -362,7 +387,12 @@ export default function App() {
       return { ok: true };
     } catch (err) {
       const code = extractFirebaseErrorCode(err);
-      if (code === 'auth/popup-blocked' && !isEmbeddedIframe()) {
+      if (
+        code === 'auth/popup-blocked' &&
+        !isEmbeddedIframe() &&
+        !isCrossOriginAuthDomain(FIREBASE_AUTH_DOMAIN)
+      ) {
+        sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
         await signInWithRedirect(auth, googleProvider);
         return { ok: true };
       }

@@ -103,6 +103,7 @@ export interface Translations {
     unauthorizedDomain: (hostname: string) => string;
     operationNotAllowed: string;
     networkError: string;
+    redirectFailed: string;
     openNewTab: string;
     googleSignInError: string;
   };
@@ -625,12 +626,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reload: 'Səhifəni yenilə',
       adminNoAccess: 'Bu Google hesabının administrator icazəsi yoxdur.',
       popupClosed: 'Giriş pəncərəsi bağlandı.',
-      popupBlocked: 'Brauzer giriş pəncərəsini blokladı. Zəhmət olmasa bu sayt üçün pop-up icazəsini aktiv edin.',
+      popupBlocked:
+        'Brauzer giriş pəncərəsini blokladı. Ünvan sətrindəki pop-up işarəsinə klikləyib bu sayt üçün icazə verin və yenidən sınayın.',
       unauthorizedDomain: (hostname) =>
         `Bu domen (${hostname}) Firebase Authentication → Settings → Authorized domains siyahısına əlavə edilməyib.`,
       operationNotAllowed:
         'Firebase Console → Authentication → Sign-in method bölməsində Google ilə giriş aktiv edilməyib.',
       networkError: 'Şəbəkə xətası baş verdi. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.',
+      redirectFailed:
+        'Brauzer Google giriş sessiyasını saxlamadı (üçüncü tərəf cookie/storage məhdudiyyəti). Zəhmət olmasa pop-up icazəsini aktiv edib yenidən daxil olun.',
       openNewTab: 'Yeni pəncərədə aç',
       googleSignInError: 'Google ilə giriş zamanı xəta baş verdi.',
     },
@@ -1253,12 +1257,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reload: 'Reload page',
       adminNoAccess: 'This Google account does not have administrator access.',
       popupClosed: 'Sign-in popup was closed.',
-      popupBlocked: 'The browser blocked the sign-in popup. Please allow popups for this site and try again.',
+      popupBlocked:
+        'The browser blocked the sign-in popup. Click the popup icon in the address bar, allow popups for this site, and try again.',
       unauthorizedDomain: (hostname) =>
         `This domain (${hostname}) is not listed under Firebase Authentication → Settings → Authorized domains.`,
       operationNotAllowed:
         'Google sign-in is not enabled under Firebase Console → Authentication → Sign-in method.',
       networkError: 'A network error occurred. Check your internet connection and try again.',
+      redirectFailed:
+        'Your browser did not preserve the Google sign-in session (third-party cookie/storage restriction). Please allow popups for this site and sign in again.',
       openNewTab: 'Open in new tab',
       googleSignInError: 'An error occurred during Google sign-in.',
     },
@@ -1875,12 +1882,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reload: 'Обновить страницу',
       adminNoAccess: 'У этого аккаунта Google нет прав администратора.',
       popupClosed: 'Окно входа было закрыто.',
-      popupBlocked: 'Браузер заблокировал окно входа. Разрешите всплывающие окна для этого сайта.',
+      popupBlocked:
+        'Браузер заблокировал окно входа. Нажмите на значок всплывающих окон в адресной строке, разрешите их для этого сайта и повторите.',
       unauthorizedDomain: (hostname) =>
         `Этот домен (${hostname}) не добавлен в Firebase Authentication → Settings → Authorized domains.`,
       operationNotAllowed:
         'Вход через Google не включен в Firebase Console → Authentication → Sign-in method.',
       networkError: 'Ошибка сети. Проверьте подключение к интернету и попробуйте снова.',
+      redirectFailed:
+        'Браузер не сохранил сессию Google (ограничение сторонних cookie/storage). Разрешите всплывающие окна для сайта и войдите снова.',
       openNewTab: 'Открыть в новой вкладке',
       googleSignInError: 'Ошибка при входе через Google.',
     },

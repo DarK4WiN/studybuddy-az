@@ -63,3 +63,13 @@ export function isEmbeddedIframe(): boolean {
     return true;
   }
 }
+
+export const REDIRECT_PENDING_KEY = 'sb_auth_redirect_pending';
+
+export function isCrossOriginAuthDomain(authDomain: string): boolean {
+  try {
+    return window.location.hostname.toLowerCase() !== authDomain.toLowerCase();
+  } catch {
+    return true;
+  }
+}

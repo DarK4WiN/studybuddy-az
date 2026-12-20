@@ -3,8 +3,14 @@ import { ExternalLink, Loader2, ShieldCheck, X } from 'lucide-react';
 import { signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth';
 import { UNIVERSITIES } from '../data/seed';
 import { useLanguage } from '../i18n/LanguageContext';
-import { extractFirebaseErrorCode, formatAuthError, isEmbeddedIframe } from '../lib/authError';
-import { auth, googleProvider } from '../lib/firebase';
+import {
+  extractFirebaseErrorCode,
+  formatAuthError,
+  isCrossOriginAuthDomain,
+  isEmbeddedIframe,
+  REDIRECT_PENDING_KEY,
+} from '../lib/authError';
+import { auth, FIREBASE_AUTH_DOMAIN, googleProvider } from '../lib/firebase';
 import {
   checkIsAdminInFirestore,
   createUserProfileInFirestore,
@@ -92,7 +98,8 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
     } catch (err) {
       const code = extractFirebaseErrorCode(err);
       if (code === 'auth/popup-blocked') {
-        if (!isEmbeddedIframe()) {
+        if (!isEmbeddedIframe() && !isCrossOriginAuthDomain(FIREBASE_AUTH_DOMAIN)) {
+          sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
           await signInWithRedirect(auth, googleProvider);
           return;
         }
@@ -235,7 +242,7 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
               {error && (
                 <div role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-lg space-y-2">
                   <p>{error}</p>
-                  {isPopupBlocked && (
+                  {isPopupBlocked && isEmbeddedIframe() && (
                     <a
                       href={window.location.href}
                       target="_blank"
