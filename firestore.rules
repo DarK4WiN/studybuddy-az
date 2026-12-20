@@ -1,0 +1,593 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'nebizade2006@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidStringList(data, key, maxLen) {
+      return data[key] is list &&
+        data[key].size() <= maxLen &&
+        (data[key].size() == 0 || data[key][0] is string);
+    }
+
+    function isValidSlotList(data, key, maxLen) {
+      return data[key] is list &&
+        data[key].size() <= maxLen &&
+        (data[key].size() == 0 || data[key][0] is map);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidCommissionSettings(data) {
+      return data.keys().hasAll([
+          'activeGlobalMode', 'pilotActive', 'pilotSpotsTotal', 'pilotSpotsTaken',
+          'pilotFeeRate', 'standardFeeRate', 'standardMutualFeeRate',
+          'premiumFeeRate', 'premiumMonthlyPrice', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'activeGlobalMode', 'pilotActive', 'pilotSpotsTotal', 'pilotSpotsTaken',
+          'pilotFeeRate', 'standardFeeRate', 'standardMutualFeeRate',
+          'premiumFeeRate', 'premiumMonthlyPrice', 'updatedAt'
+        ]) &&
+        data.activeGlobalMode in ['pilot', 'standard', 'premium'] &&
+        data.pilotActive is bool &&
+        data.pilotSpotsTotal is number && data.pilotSpotsTotal >= 1 && data.pilotSpotsTotal <= 100000 &&
+        data.pilotSpotsTaken is number && data.pilotSpotsTaken >= 0 && data.pilotSpotsTaken <= data.pilotSpotsTotal &&
+        data.pilotFeeRate is number && data.pilotFeeRate >= 0 && data.pilotFeeRate <= 0.5 &&
+        data.standardFeeRate is number && data.standardFeeRate >= 0 && data.standardFeeRate <= 0.5 &&
+        data.standardMutualFeeRate is number && data.standardMutualFeeRate >= 0 && data.standardMutualFeeRate <= 0.5 &&
+        data.premiumFeeRate is number && data.premiumFeeRate >= 0 && data.premiumFeeRate <= 0.5 &&
+        data.premiumMonthlyPrice is number && data.premiumMonthlyPrice >= 1 && data.premiumMonthlyPrice <= 100 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll([
+          'id', 'fullName', 'email', 'university', 'role', 'plan',
+          'verified', 'status', 'totalSpent', 'totalEarned', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'fullName', 'email', 'studentId', 'university', 'role', 'plan',
+          'verified', 'status', 'totalSpent', 'totalEarned', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isBoundedString(data.fullName, 2, 120) &&
+        isBoundedString(data.email, 5, 160) &&
+        isValidOptionalString(data, 'studentId', 32) &&
+        isBoundedString(data.university, 2, 120) &&
+        data.role in ['student', 'tutor', 'admin'] &&
+        data.plan in ['pilot', 'standard', 'premium'] &&
+        data.verified is bool &&
+        data.status in ['active', 'pending', 'suspended'] &&
+        data.totalSpent is number && data.totalSpent >= 0 &&
+        data.totalEarned is number && data.totalEarned >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTutor(data) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'initials', 'university', 'major', 'year',
+          'category', 'subjects', 'bio', 'hourlyRate', 'isMutualFree', 'format',
+          'locationNote', 'responseTime', 'verified', 'plan', 'baseCompletedSessions',
+          'weeklySlots', 'joinedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'initials', 'avatarUrl', 'university', 'major', 'year',
+          'category', 'subjects', 'bio', 'hourlyRate', 'isMutualFree', 'format',
+          'locationNote', 'responseTime', 'verified', 'plan', 'baseCompletedSessions',
+          'weeklySlots', 'joinedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        isBoundedString(data.name, 2, 120) &&
+        isBoundedString(data.initials, 1, 4) &&
+        isValidOptionalString(data, 'avatarUrl', 500) &&
+        isBoundedString(data.university, 2, 120) &&
+        isBoundedString(data.major, 2, 120) &&
+        isBoundedString(data.year, 2, 40) &&
+        isBoundedString(data.category, 2, 120) &&
+        isValidStringList(data, 'subjects', 12) &&
+        isBoundedString(data.bio, 5, 800) &&
+        data.hourlyRate is number && data.hourlyRate >= 0 && data.hourlyRate <= 100 &&
+        data.isMutualFree is bool &&
+        data.format in ['online', 'campus', 'hybrid'] &&
+        isBoundedString(data.locationNote, 2, 160) &&
+        isBoundedString(data.responseTime, 1, 40) &&
+        data.verified is bool &&
+        data.plan in ['pilot', 'standard', 'premium'] &&
+        data.baseCompletedSessions is number && data.baseCompletedSessions >= 0 &&
+        isValidSlotList(data, 'weeklySlots', 28) &&
+        isBoundedString(data.joinedAt, 4, 32) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'id', 'tutorId', 'authorId', 'authorName', 'authorUniversity',
+          'rating', 'comment', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tutorId', 'authorId', 'authorName', 'authorUniversity',
+          'rating', 'comment', 'verifiedBookingId', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.tutorId) &&
+        isValidId(data.authorId) &&
+        isBoundedString(data.authorName, 2, 120) &&
+        isBoundedString(data.authorUniversity, 2, 120) &&
+        data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+        isBoundedString(data.comment, 3, 800) &&
+        isValidOptionalString(data, 'verifiedBookingId', 128) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidGroup(data) {
+      return data.keys().hasAll([
+          'id', 'creatorId', 'title', 'university', 'subject', 'category',
+          'organizerName', 'meetingTime', 'location', 'capacity', 'joinedMembers',
+          'memberIds', 'pricePerPerson', 'description', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'creatorId', 'title', 'university', 'subject', 'category',
+          'organizerName', 'meetingTime', 'location', 'capacity', 'joinedMembers',
+          'memberIds', 'pricePerPerson', 'description', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.creatorId) &&
+        isBoundedString(data.title, 3, 140) &&
+        isBoundedString(data.university, 2, 120) &&
+        isBoundedString(data.subject, 2, 100) &&
+        isBoundedString(data.category, 2, 120) &&
+        isBoundedString(data.organizerName, 2, 120) &&
+        isBoundedString(data.meetingTime, 2, 80) &&
+        isBoundedString(data.location, 2, 160) &&
+        data.capacity is number && data.capacity >= 2 && data.capacity <= 100 &&
+        isValidStringList(data, 'joinedMembers', 100) &&
+        isValidStringList(data, 'memberIds', 100) &&
+        data.pricePerPerson is number && data.pricePerPerson >= 0 && data.pricePerPerson <= 200 &&
+        isBoundedString(data.description, 3, 800) &&
+        data.status in ['active', 'full'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'id', 'tutorId', 'tutorOwnerId', 'tutorName', 'studentId', 'studentName',
+          'university', 'subject', 'slotId', 'slotDay', 'slotTime', 'hours',
+          'format', 'note', 'grossAmount', 'commissionRate', 'platformFee',
+          'tutorNet', 'planApplied', 'status', 'reviewed', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tutorId', 'tutorOwnerId', 'tutorName', 'studentId', 'studentName',
+          'university', 'subject', 'slotId', 'slotDay', 'slotTime', 'hours',
+          'format', 'note', 'grossAmount', 'commissionRate', 'platformFee',
+          'tutorNet', 'planApplied', 'status', 'reviewed', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.tutorId) &&
+        isValidId(data.tutorOwnerId) &&
+        isBoundedString(data.tutorName, 2, 120) &&
+        isValidId(data.studentId) &&
+        isBoundedString(data.studentName, 2, 120) &&
+        isBoundedString(data.university, 2, 120) &&
+        isBoundedString(data.subject, 1, 120) &&
+        isBoundedString(data.slotId, 1, 64) &&
+        isBoundedString(data.slotDay, 1, 40) &&
+        isBoundedString(data.slotTime, 1, 20) &&
+        data.hours is number && data.hours >= 1 && data.hours <= 8 &&
+        data.format in ['online', 'campus'] &&
+        data.note is string && data.note.size() <= 500 &&
+        data.grossAmount is number && data.grossAmount >= 0 && data.grossAmount <= 1000 &&
+        data.commissionRate is number && data.commissionRate >= 0 && data.commissionRate <= 0.5 &&
+        data.platformFee is number && data.platformFee >= 0 && data.platformFee <= data.grossAmount &&
+        data.tutorNet is number && data.tutorNet >= 0 && data.tutorNet <= data.grossAmount &&
+        data.planApplied in ['pilot', 'standard', 'premium'] &&
+        data.status in ['pending', 'confirmed', 'completed', 'cancelled'] &&
+        data.reviewed is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll([
+          'id', 'bookingId', 'studentId', 'studentName', 'tutorOwnerId', 'tutorName',
+          'university', 'plan', 'grossAmount', 'platformFee', 'tutorNet',
+          'status', 'method', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'bookingId', 'studentId', 'studentName', 'tutorOwnerId', 'tutorName',
+          'university', 'plan', 'grossAmount', 'platformFee', 'tutorNet',
+          'status', 'method', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.bookingId) &&
+        isValidId(data.studentId) &&
+        isBoundedString(data.studentName, 2, 120) &&
+        isValidId(data.tutorOwnerId) &&
+        isBoundedString(data.tutorName, 2, 120) &&
+        isBoundedString(data.university, 2, 120) &&
+        data.plan in ['pilot', 'standard', 'premium'] &&
+        data.grossAmount is number && data.grossAmount >= 0 && data.grossAmount <= 1000 &&
+        data.platformFee is number && data.platformFee >= 0 && data.platformFee <= data.grossAmount &&
+        data.tutorNet is number && data.tutorNet >= 0 && data.tutorNet <= data.grossAmount &&
+        data.status in ['paid', 'pending', 'refunded'] &&
+        isBoundedString(data.method, 2, 80) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll([
+          'id', 'tutorId', 'tutorOwnerId', 'tutorName', 'tutorInitials',
+          'tutorUniversity', 'participantId', 'participantName', 'lastMessageText',
+          'lastMessageAt', 'unreadForParticipant', 'unreadForTutor',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tutorId', 'tutorOwnerId', 'tutorName', 'tutorInitials',
+          'tutorAvatarUrl', 'tutorUniversity', 'participantId', 'participantName',
+          'lastMessageText', 'lastMessageAt', 'unreadForParticipant', 'unreadForTutor',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.tutorId) &&
+        isValidId(data.tutorOwnerId) &&
+        isBoundedString(data.tutorName, 2, 120) &&
+        isBoundedString(data.tutorInitials, 1, 4) &&
+        isValidOptionalString(data, 'tutorAvatarUrl', 500) &&
+        isBoundedString(data.tutorUniversity, 2, 120) &&
+        isValidId(data.participantId) &&
+        isBoundedString(data.participantName, 2, 120) &&
+        data.lastMessageText is string && data.lastMessageText.size() <= 400 &&
+        isBoundedString(data.lastMessageAt, 1, 32) &&
+        data.unreadForParticipant is number && data.unreadForParticipant >= 0 &&
+        data.unreadForTutor is number && data.unreadForTutor >= 0 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll([
+          'id', 'conversationId', 'senderId', 'senderName', 'text', 'timestamp', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'conversationId', 'senderId', 'senderName', 'text', 'timestamp', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.conversationId) &&
+        isValidId(data.senderId) &&
+        isBoundedString(data.senderName, 2, 120) &&
+        isBoundedString(data.text, 1, 1000) &&
+        isBoundedString(data.timestamp, 1, 20) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidWaitlistEntry(data) {
+      return data.keys().hasAll([
+          'id', 'fullName', 'university', 'contact', 'goal',
+          'subjectInterest', 'planInterest', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'fullName', 'university', 'contact', 'goal',
+          'subjectInterest', 'planInterest', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isBoundedString(data.fullName, 2, 120) &&
+        isBoundedString(data.university, 2, 120) &&
+        isBoundedString(data.contact, 4, 160) &&
+        data.goal in ['learn', 'teach', 'both'] &&
+        data.subjectInterest is string && data.subjectInterest.size() <= 200 &&
+        data.planInterest in ['pilot', 'standard', 'premium'] &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isOwner(uid);
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'commission';
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(settingId) && settingId == 'commission' &&
+        isValidCommissionSettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && settingId == 'commission' &&
+        isValidCommissionSettings(incoming()) && incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'activeGlobalMode', 'pilotActive', 'pilotSpotsTotal', 'pilotSpotsTaken',
+          'pilotFeeRate', 'standardFeeRate', 'standardMutualFeeRate',
+          'premiumFeeRate', 'premiumMonthlyPrice', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(uid) && isOwner(uid) &&
+        isValidUser(incoming()) &&
+        incoming().id == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().role in ['student', 'tutor'] &&
+        incoming().plan == 'pilot' &&
+        incoming().status == 'active' &&
+        incoming().totalSpent == 0 &&
+        incoming().totalEarned == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(uid) && isValidUser(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwner(uid) &&
+            incoming().role in ['student', 'tutor'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'university', 'studentId', 'role', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /tutors/{tutorId} {
+      allow get: if isValidId(tutorId);
+      allow list: if true;
+      allow create: if isVerified() && isValidId(tutorId) && isValidTutor(incoming()) &&
+        incoming().id == tutorId &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || (incoming().baseCompletedSessions == 0 && incoming().plan == 'pilot'));
+      allow update: if isVerified() && isValidId(tutorId) && isValidTutor(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'initials', 'avatarUrl', 'university', 'major', 'year',
+              'category', 'subjects', 'bio', 'hourlyRate', 'isMutualFree',
+              'format', 'locationNote', 'responseTime', 'weeklySlots', 'updatedAt'
+            ])) ||
+          (incoming().weeklySlots.size() == existing().weeklySlots.size() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['weeklySlots', 'updatedAt']))
+        );
+      allow delete: if isValidId(tutorId) && (isAdmin() || (isVerified() && existing().ownerId == request.auth.uid));
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId);
+      allow list: if true;
+      allow create: if isVerified() && isValidId(reviewId) && isValidReview(incoming()) &&
+        incoming().id == reviewId &&
+        incoming().authorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/tutors/$(incoming().tutorId));
+      allow update: if false;
+      allow delete: if isValidId(reviewId) && (isAdmin() || (isVerified() && existing().authorId == request.auth.uid));
+    }
+
+    match /groups/{groupId} {
+      allow get: if isValidId(groupId);
+      allow list: if true;
+      allow create: if isVerified() && isValidId(groupId) && isValidGroup(incoming()) &&
+        incoming().id == groupId &&
+        incoming().creatorId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(groupId) && isValidGroup(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().creatorId == existing().creatorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().creatorId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'university', 'subject', 'category', 'meetingTime',
+              'location', 'capacity', 'pricePerPerson', 'description',
+              'joinedMembers', 'memberIds', 'status', 'updatedAt'
+            ])) ||
+          (incoming().memberIds.size() <= existing().capacity &&
+            (incoming().memberIds.size() == existing().memberIds.size() + 1 ||
+             incoming().memberIds.size() == existing().memberIds.size() - 1) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'joinedMembers', 'memberIds', 'status', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(groupId) && (isAdmin() || (isVerified() && existing().creatorId == request.auth.uid));
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isSignedIn() && (
+        existing().studentId == request.auth.uid ||
+        existing().tutorOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().studentId == request.auth.uid ||
+        existing().tutorOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(bookingId) && isValidBooking(incoming()) &&
+        incoming().id == bookingId &&
+        incoming().studentId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().reviewed == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/tutors/$(incoming().tutorId)) &&
+        incoming().tutorOwnerId == get(/databases/$(database)/documents/tutors/$(incoming().tutorId)).data.ownerId;
+      allow update: if isVerified() && isValidId(bookingId) && isValidBooking(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().tutorId == existing().tutorId &&
+        incoming().tutorOwnerId == existing().tutorOwnerId &&
+        incoming().studentId == existing().studentId &&
+        incoming().grossAmount == existing().grossAmount &&
+        incoming().commissionRate == existing().commissionRate &&
+        incoming().platformFee == existing().platformFee &&
+        incoming().tutorNet == existing().tutorNet &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          ((existing().studentId == request.auth.uid || existing().tutorOwnerId == request.auth.uid) &&
+            !(existing().status in ['completed', 'cancelled']) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (existing().studentId == request.auth.uid &&
+            existing().status == 'completed' &&
+            existing().reviewed == false &&
+            incoming().reviewed == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['reviewed', 'updatedAt']))
+        );
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isSignedIn() && (
+        existing().studentId == request.auth.uid ||
+        existing().tutorOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().studentId == request.auth.uid ||
+        existing().tutorOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(paymentId) && isValidPayment(incoming()) &&
+        incoming().id == paymentId &&
+        incoming().studentId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/bookings/$(incoming().bookingId)) &&
+        incoming().tutorOwnerId == get(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.tutorOwnerId &&
+        incoming().grossAmount == get(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.grossAmount;
+      allow update: if isAdmin() && isValidId(paymentId) && isValidPayment(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().bookingId == existing().bookingId &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(paymentId) && isAdmin();
+    }
+
+    match /conversations/{convId} {
+      function isConvMember(data) {
+        return data.participantId == request.auth.uid || data.tutorOwnerId == request.auth.uid;
+      }
+
+      allow get: if isValidId(convId) && isSignedIn() && (isConvMember(existing()) || isAdmin());
+      allow list: if isSignedIn() && (
+        existing().participantId == request.auth.uid ||
+        existing().tutorOwnerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(convId) && isValidConversation(incoming()) &&
+        incoming().id == convId &&
+        incoming().participantId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/tutors/$(incoming().tutorId)) &&
+        incoming().tutorOwnerId == get(/databases/$(database)/documents/tutors/$(incoming().tutorId)).data.ownerId;
+      allow update: if isVerified() && isValidId(convId) && isValidConversation(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().tutorId == existing().tutorId &&
+        incoming().tutorOwnerId == existing().tutorOwnerId &&
+        incoming().participantId == existing().participantId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isConvMember(existing()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastMessageText', 'lastMessageAt', 'unreadForParticipant', 'unreadForTutor', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(convId) && isAdmin();
+
+      match /messages/{messageId} {
+        function parentConv() {
+          return get(/databases/$(database)/documents/conversations/$(convId)).data;
+        }
+
+        function isParentMember() {
+          return isSignedIn() && (
+            parentConv().participantId == request.auth.uid ||
+            parentConv().tutorOwnerId == request.auth.uid ||
+            isAdmin()
+          );
+        }
+
+        allow get: if isValidId(convId) && isValidId(messageId) && isParentMember();
+        allow list: if isValidId(convId) && isParentMember();
+        allow create: if isVerified() && isValidId(convId) && isValidId(messageId) &&
+          isValidMessage(incoming()) &&
+          incoming().id == messageId &&
+          incoming().conversationId == convId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          isParentMember();
+        allow update: if false;
+        allow delete: if isValidId(convId) && isValidId(messageId) && isAdmin();
+      }
+    }
+
+    match /waitlist/{entryId} {
+      allow get: if isValidId(entryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(entryId) && isValidWaitlistEntry(incoming()) &&
+        incoming().id == entryId &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(entryId) && isAdmin();
+    }
+  }
+}

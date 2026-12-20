@@ -1,0 +1,6 @@
+{
+  "name": "StudyBuddy",
+  "description": "Azərbaycan universitetləri üçün tələbədən-tələbəyə öyrənmə, həftəlik dərs rezervasiyası, imtahan qrupları və canlı çat platforması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

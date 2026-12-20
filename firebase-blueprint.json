@@ -1,0 +1,408 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted administrator membership marker keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["grantedAt"]
+    },
+    "CommissionSettings": {
+      "title": "CommissionSettings",
+      "description": "Global platform pricing and commission configuration managed by admins.",
+      "type": "object",
+      "properties": {
+        "activeGlobalMode": { "type": "string", "enum": ["pilot", "standard", "premium"] },
+        "pilotActive": { "type": "boolean" },
+        "pilotSpotsTotal": { "type": "number" },
+        "pilotSpotsTaken": { "type": "number" },
+        "pilotFeeRate": { "type": "number" },
+        "standardFeeRate": { "type": "number" },
+        "standardMutualFeeRate": { "type": "number" },
+        "premiumFeeRate": { "type": "number" },
+        "premiumMonthlyPrice": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "activeGlobalMode",
+        "pilotActive",
+        "pilotSpotsTotal",
+        "pilotSpotsTaken",
+        "pilotFeeRate",
+        "standardFeeRate",
+        "standardMutualFeeRate",
+        "premiumFeeRate",
+        "premiumMonthlyPrice",
+        "updatedAt"
+      ]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account profile containing PII isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "studentId": { "type": "string", "maxLength": 32 },
+        "university": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "tutor", "admin"] },
+        "plan": { "type": "string", "enum": ["pilot", "standard", "premium"] },
+        "verified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "pending", "suspended"] },
+        "totalSpent": { "type": "number" },
+        "totalEarned": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "fullName",
+        "email",
+        "university",
+        "role",
+        "plan",
+        "verified",
+        "status",
+        "totalSpent",
+        "totalEarned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TutorProfile": {
+      "title": "TutorProfile",
+      "description": "Publicly discoverable student tutor listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "university": { "type": "string", "maxLength": 120 },
+        "major": { "type": "string", "maxLength": 120 },
+        "year": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 120 },
+        "subjects": { "type": "array" },
+        "bio": { "type": "string", "maxLength": 800 },
+        "hourlyRate": { "type": "number" },
+        "isMutualFree": { "type": "boolean" },
+        "format": { "type": "string", "enum": ["online", "campus", "hybrid"] },
+        "locationNote": { "type": "string", "maxLength": 160 },
+        "responseTime": { "type": "string", "maxLength": 40 },
+        "verified": { "type": "boolean" },
+        "plan": { "type": "string", "enum": ["pilot", "standard", "premium"] },
+        "baseCompletedSessions": { "type": "number" },
+        "weeklySlots": { "type": "array" },
+        "joinedAt": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "initials",
+        "university",
+        "major",
+        "year",
+        "category",
+        "subjects",
+        "bio",
+        "hourlyRate",
+        "isMutualFree",
+        "format",
+        "locationNote",
+        "responseTime",
+        "verified",
+        "plan",
+        "baseCompletedSessions",
+        "weeklySlots",
+        "joinedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Public student review for a tutor session.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "authorUniversity": { "type": "string", "maxLength": 120 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 800 },
+        "verifiedBookingId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tutorId", "authorId", "authorName", "authorUniversity", "rating", "comment", "createdAt"]
+    },
+    "StudyGroup": {
+      "title": "StudyGroup",
+      "description": "Upcoming exam study group listing.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "university": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 120 },
+        "organizerName": { "type": "string", "maxLength": 120 },
+        "meetingTime": { "type": "string", "maxLength": 80 },
+        "location": { "type": "string", "maxLength": 160 },
+        "capacity": { "type": "number" },
+        "joinedMembers": { "type": "array" },
+        "memberIds": { "type": "array" },
+        "pricePerPerson": { "type": "number" },
+        "description": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["active", "full"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "creatorId",
+        "title",
+        "university",
+        "subject",
+        "category",
+        "organizerName",
+        "meetingTime",
+        "location",
+        "capacity",
+        "joinedMembers",
+        "memberIds",
+        "pricePerPerson",
+        "description",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Tutoring session booking between student and tutor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorName": { "type": "string", "maxLength": 120 },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "university": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "slotId": { "type": "string", "maxLength": 64 },
+        "slotDay": { "type": "string", "maxLength": 40 },
+        "slotTime": { "type": "string", "maxLength": 20 },
+        "hours": { "type": "number" },
+        "format": { "type": "string", "enum": ["online", "campus"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "grossAmount": { "type": "number" },
+        "commissionRate": { "type": "number" },
+        "platformFee": { "type": "number" },
+        "tutorNet": { "type": "number" },
+        "planApplied": { "type": "string", "enum": ["pilot", "standard", "premium"] },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed", "cancelled"] },
+        "reviewed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tutorId",
+        "tutorOwnerId",
+        "tutorName",
+        "studentId",
+        "studentName",
+        "university",
+        "subject",
+        "slotId",
+        "slotDay",
+        "slotTime",
+        "hours",
+        "format",
+        "note",
+        "grossAmount",
+        "commissionRate",
+        "platformFee",
+        "tutorNet",
+        "planApplied",
+        "status",
+        "reviewed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Financial ledger record linked to a tutoring booking.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bookingId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "tutorOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorName": { "type": "string", "maxLength": 120 },
+        "university": { "type": "string", "maxLength": 120 },
+        "plan": { "type": "string", "enum": ["pilot", "standard", "premium"] },
+        "grossAmount": { "type": "number" },
+        "platformFee": { "type": "number" },
+        "tutorNet": { "type": "number" },
+        "status": { "type": "string", "enum": ["paid", "pending", "refunded"] },
+        "method": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "bookingId",
+        "studentId",
+        "studentName",
+        "tutorOwnerId",
+        "tutorName",
+        "university",
+        "plan",
+        "grossAmount",
+        "platformFee",
+        "tutorNet",
+        "status",
+        "method",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatConversation": {
+      "title": "ChatConversation",
+      "description": "Direct messaging thread between a student and a tutor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorName": { "type": "string", "maxLength": 120 },
+        "tutorInitials": { "type": "string", "maxLength": 4 },
+        "tutorAvatarUrl": { "type": "string", "maxLength": 500 },
+        "tutorUniversity": { "type": "string", "maxLength": 120 },
+        "participantId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "participantName": { "type": "string", "maxLength": 120 },
+        "lastMessageText": { "type": "string", "maxLength": 400 },
+        "lastMessageAt": { "type": "string", "maxLength": 32 },
+        "unreadForParticipant": { "type": "number" },
+        "unreadForTutor": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "tutorId",
+        "tutorOwnerId",
+        "tutorName",
+        "tutorInitials",
+        "tutorUniversity",
+        "participantId",
+        "participantName",
+        "lastMessageText",
+        "lastMessageAt",
+        "unreadForParticipant",
+        "unreadForTutor",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "timestamp": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "senderId", "senderName", "text", "timestamp", "createdAt"]
+    },
+    "WaitlistEntry": {
+      "title": "WaitlistEntry",
+      "description": "Early-access waitlist signup submitted by visitors.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "university": { "type": "string", "maxLength": 120 },
+        "contact": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "goal": { "type": "string", "enum": ["learn", "teach", "both"] },
+        "subjectInterest": { "type": "string", "maxLength": 200 },
+        "planInterest": { "type": "string", "enum": ["pilot", "standard", "premium"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "fullName",
+        "university",
+        "contact",
+        "goal",
+        "subjectInterest",
+        "planInterest",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted administrator lookup documents keyed by Auth UID."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CommissionSettings" },
+      "description": "Global platform configuration (settings/commission)."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private student/tutor/admin account profiles containing PII."
+    },
+    "/tutors/{tutorId}": {
+      "schema": { "$ref": "#/entities/TutorProfile" },
+      "description": "Publicly searchable tutor profiles and weekly slots."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified student reviews attached to tutors."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/StudyGroup" },
+      "description": "Upcoming exam study groups across Baku universities."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Session bookings scoped to student, tutor owner, and admins."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Financial ledger records scoped to participants and admins."
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/ChatConversation" },
+      "description": "Direct messaging threads scoped to participant and tutor owner."
+    },
+    "/conversations/{convId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Subcollection messages strictly gated by parent conversation ownership."
+    },
+    "/waitlist/{entryId}": {
+      "schema": { "$ref": "#/entities/WaitlistEntry" },
+      "description": "Early-access waitlist entries readable only by admins."
+    }
+  }
+}
