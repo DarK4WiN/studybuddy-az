@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ExternalLink, Loader2, ShieldCheck, X } from 'lucide-react';
+import { ExternalLink, Loader2, LogOut, ShieldCheck, X } from 'lucide-react';
 import { signInWithPopup, signOut } from 'firebase/auth';
 import { UNIVERSITIES } from '../data/seed';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -80,7 +80,7 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
         }
         onAuthComplete({
           ...existing,
-          role: isAdmin ? 'admin' : existing.role,
+          role: isAdmin ? 'admin' : existing.role === 'admin' ? 'student' : existing.role,
         });
         setPendingGoogle(null);
         onClose();
@@ -173,7 +173,7 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
 
       onAuthComplete({
         ...profile,
-        role: isAdmin ? 'admin' : profile.role,
+        role: isAdmin ? 'admin' : profile.role === 'admin' ? 'student' : profile.role,
       });
       setPendingGoogle(null);
       onClose();
@@ -287,9 +287,25 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
             </div>
           ) : (
             <form onSubmit={handleCompleteOnboarding} className="space-y-4" noValidate>
-              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-600">
-                {t.auth.accountLabel}{' '}
-                <span className="font-mono font-semibold text-slate-900">{pendingGoogle.email}</span>
+              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-600 flex items-center justify-between gap-2">
+                <div className="min-w-0 truncate">
+                  {t.auth.accountLabel}{' '}
+                  <span className="font-mono font-semibold text-slate-900">{pendingGoogle.email}</span>
+                </div>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => {
+                    void signOut(auth).catch(() => {});
+                    setPendingGoogle(null);
+                    setError('');
+                    onClose();
+                  }}
+                  className="inline-flex items-center gap-1 text-slate-600 hover:text-slate-900 font-semibold shrink-0 cursor-pointer disabled:opacity-60"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  {t.bookingsDrawer.logout}
+                </button>
               </div>
 
               <div>

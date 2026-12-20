@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { RoutePath, UserAccount } from '../types';
 
@@ -11,6 +11,7 @@ interface HeaderProps {
   unreadMessages: number;
   onOpenBookings: () => void;
   onOpenAuth: () => void;
+  onLogout: () => void;
   isDarkHero: boolean;
 }
 
@@ -22,6 +23,7 @@ export function Header({
   unreadMessages,
   onOpenBookings,
   onOpenAuth,
+  onLogout,
   isDarkHero,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -98,15 +100,30 @@ export function Header({
           })}
         </nav>
 
-        <div className="hidden md:flex items-center shrink-0">
+        <div className="hidden md:flex items-center gap-2 shrink-0">
           {currentUser ? (
-            <button
-              type="button"
-              onClick={onOpenBookings}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0B63F6] hover:bg-[#0952CC] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
-            >
-              {t.header.myLessons} ({bookingsCount})
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={onOpenBookings}
+                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#0B63F6] hover:bg-[#0952CC] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+              >
+                {t.header.myLessons} ({bookingsCount})
+              </button>
+              <button
+                type="button"
+                onClick={onLogout}
+                title={t.bookingsDrawer.logout}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isDarkHero
+                    ? 'border-white/15 text-slate-200 hover:bg-white/10 hover:text-white'
+                    : 'border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                {t.bookingsDrawer.logout}
+              </button>
+            </>
           ) : (
             <button
               type="button"
@@ -156,18 +173,35 @@ export function Header({
               {item.path === '/messages' && unreadMessages > 0 ? ` (${unreadMessages})` : ''}
             </button>
           ))}
-          <div className="pt-2 border-t border-slate-200/20">
+          <div className="pt-2 border-t border-slate-200/20 space-y-2">
             {currentUser ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onOpenBookings();
-                }}
-                className="w-full py-2.5 rounded-lg bg-[#0B63F6] text-white text-sm font-semibold tabular-nums"
-              >
-                {t.header.myLessons} ({bookingsCount})
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenBookings();
+                  }}
+                  className="w-full py-2.5 rounded-lg bg-[#0B63F6] text-white text-sm font-semibold tabular-nums"
+                >
+                  {t.header.myLessons} ({bookingsCount})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onLogout();
+                  }}
+                  className={`w-full py-2.5 rounded-lg border text-sm font-semibold inline-flex items-center justify-center gap-2 ${
+                    isDarkHero
+                      ? 'border-white/15 text-slate-200 hover:bg-white/10'
+                      : 'border-slate-300 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <LogOut className="w-4 h-4" />
+                  {t.bookingsDrawer.logout}
+                </button>
+              </>
             ) : (
               <button
                 type="button"

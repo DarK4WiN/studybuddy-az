@@ -195,7 +195,7 @@ export default function App() {
         if (profile) {
           const resolved: UserAccount = {
             ...profile,
-            role: isAdmin ? 'admin' : profile.role,
+            role: isAdmin ? 'admin' : profile.role === 'admin' ? 'student' : profile.role,
           };
           setPendingGoogle(null);
           setCurrentUser(resolved);
@@ -339,6 +339,8 @@ export default function App() {
       // Ignore signout errors
     }
     setCurrentUser(null);
+    setPendingGoogle(null);
+    setAuthOpen(false);
     setState((prev) => ({ ...prev, currentUserId: null }));
     setToast(t.toasts.loggedOut);
   };
@@ -349,6 +351,13 @@ export default function App() {
       const fbUser = cred.user;
       const isAdmin = await checkIsAdminInFirestore(fbUser.uid, fbUser.email, fbUser.emailVerified);
       if (!isAdmin) {
+        try {
+          await signOut(auth);
+        } catch {
+          // Ignore signout errors
+        }
+        setPendingGoogle(null);
+        setAuthOpen(false);
         return {
           ok: false,
           error: t.errors.adminNoAccess,
@@ -833,6 +842,7 @@ export default function App() {
         unreadMessages={unreadMessages}
         onOpenBookings={() => setBookingsOpen(true)}
         onOpenAuth={() => setAuthOpen(true)}
+        onLogout={() => void handleLogout()}
         isDarkHero={isDarkHero}
       />
 
