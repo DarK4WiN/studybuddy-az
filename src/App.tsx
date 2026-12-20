@@ -154,21 +154,30 @@ export default function App() {
 
   // Handle errors or silently dropped sessions from Google redirect sign-in
   useEffect(() => {
-    void getRedirectResult(auth)
-      .then((result) => {
-        const wasPending = sessionStorage.getItem(REDIRECT_PENDING_KEY) === '1';
-        if (wasPending) {
-          sessionStorage.removeItem(REDIRECT_PENDING_KEY);
-          if (!result?.user && !auth.currentUser) {
-            setToast(t.errors.redirectFailed);
-          }
+    void (async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        await auth.authStateReady();
+        let wasPending = false;
+        try {
+          wasPending = sessionStorage.getItem(REDIRECT_PENDING_KEY) === '1';
+          if (wasPending) sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+        } catch {
+          // Ignore storage errors
         }
-      })
-      .catch((err) => {
-        sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+        if (wasPending && !result?.user && !auth.currentUser) {
+          setToast(t.errors.redirectFailed);
+        }
+      } catch (err) {
+        try {
+          sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+        } catch {
+          // Ignore storage errors
+        }
         console.error('Google redirect sign-in error:', err);
         setToast(formatAuthError(err, t.errors, window.location.hostname));
-      });
+      }
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

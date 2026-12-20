@@ -1,9 +1,12 @@
 import { initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence,
-  getAuth,
+  browserPopupRedirectResolver,
+  browserSessionPersistence,
   GoogleAuthProvider,
-  setPersistence,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  inMemoryPersistence,
   signInWithRedirect,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
@@ -21,20 +24,33 @@ const app = initializeApp({
   authDomain: resolvedAuthDomain,
 });
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
-void setPersistence(auth, browserLocalPersistence).catch(() => {
-  // Browser may restrict localStorage; Firebase falls back automatically
+export const auth = initializeAuth(app, {
+  persistence: [
+    indexedDBLocalPersistence,
+    browserLocalPersistence,
+    browserSessionPersistence,
+    inMemoryPersistence,
+  ],
+  popupRedirectResolver: browserPopupRedirectResolver,
 });
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 export const FIREBASE_AUTH_DOMAIN = resolvedAuthDomain;
 
 export async function startGoogleRedirectSignIn(): Promise<void> {
-  sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
+  try {
+    sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
   try {
     await signInWithRedirect(auth, googleProvider);
   } catch (err) {
-    sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+    try {
+      sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+    } catch {
+      // Ignore storage errors
+    }
     throw err;
   }
 }
