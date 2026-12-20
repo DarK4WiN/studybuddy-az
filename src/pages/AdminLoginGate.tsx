@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, Loader2, LogOut, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Loader2, LogOut, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { isEmbeddedIframe } from '../lib/authError';
 import type { UserAccount } from '../types';
 
 interface AdminLoginGateProps {
@@ -84,9 +85,20 @@ export function AdminLoginGate({
             </button>
 
             {error && (
-              <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg">
-                {error}
-              </p>
+              <div role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-lg space-y-2">
+                <p>{error}</p>
+                {error === t.errors.popupBlocked && isEmbeddedIframe() && (
+                  <a
+                    href={window.location.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-semibold underline hover:text-rose-900"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    {t.errors.openNewTab}
+                  </a>
+                )}
+              </div>
             )}
           </div>
         </div>

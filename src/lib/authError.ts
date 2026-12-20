@@ -55,3 +55,11 @@ export function formatAuthError(
   }
   return `${messages.googleSignInError} (${code})`;
 }
+
+export function isEmbeddedIframe(): boolean {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}

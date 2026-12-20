@@ -103,6 +103,7 @@ export interface Translations {
     unauthorizedDomain: (hostname: string) => string;
     operationNotAllowed: string;
     networkError: string;
+    openNewTab: string;
     googleSignInError: string;
   };
   auth: {
@@ -630,6 +631,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operationNotAllowed:
         'Firebase Console → Authentication → Sign-in method bölməsində Google ilə giriş aktiv edilməyib.',
       networkError: 'Şəbəkə xətası baş verdi. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.',
+      openNewTab: 'Yeni pəncərədə aç',
       googleSignInError: 'Google ilə giriş zamanı xəta baş verdi.',
     },
     auth: {
@@ -1257,6 +1259,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operationNotAllowed:
         'Google sign-in is not enabled under Firebase Console → Authentication → Sign-in method.',
       networkError: 'A network error occurred. Check your internet connection and try again.',
+      openNewTab: 'Open in new tab',
       googleSignInError: 'An error occurred during Google sign-in.',
     },
     auth: {
@@ -1878,6 +1881,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       operationNotAllowed:
         'Вход через Google не включен в Firebase Console → Authentication → Sign-in method.',
       networkError: 'Ошибка сети. Проверьте подключение к интернету и попробуйте снова.',
+      openNewTab: 'Открыть в новой вкладке',
       googleSignInError: 'Ошибка при входе через Google.',
     },
     auth: {

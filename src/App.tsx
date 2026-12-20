@@ -4,15 +4,22 @@
  */
 
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User as FirebaseUser } from 'firebase/auth';
-import { AuthModal } from './components/AuthModal';
+import {
+  getRedirectResult,
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User as FirebaseUser,
+} from 'firebase/auth';
+import { AuthModal, type PendingGoogleProfile } from './components/AuthModal';
 import { BookingsDrawer } from './components/BookingsDrawer';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { createSeedState } from './data/seed';
 import { useLanguage } from './i18n/LanguageContext';
 import { TRANSLATIONS, translateDayFull } from './i18n/translations';
-import { formatAuthError } from './lib/authError';
+import { extractFirebaseErrorCode, formatAuthError, isEmbeddedIframe } from './lib/authError';
 import { auth, googleProvider, testConnection } from './lib/firebase';
 import {
   checkIsAdminInFirestore,
@@ -103,6 +110,7 @@ export default function App() {
   const [route, setRoute] = useState<RoutePath>(() => parseLocation().route);
   const [selectedTutorId, setSelectedTutorId] = useState<string | null>(() => parseLocation().tutorId);
   const [authOpen, setAuthOpen] = useState(false);
+  const [pendingGoogle, setPendingGoogle] = useState<PendingGoogleProfile | null>(null);
   const [bookingsOpen, setBookingsOpen] = useState(false);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -133,11 +141,21 @@ export default function App() {
     })();
   }, []);
 
+  // Handle errors from Google redirect sign-in fallback
+  useEffect(() => {
+    void getRedirectResult(auth).catch((err) => {
+      console.error('Google redirect sign-in error:', err);
+      setToast(formatAuthError(err, t.errors, window.location.hostname));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Firebase Auth readiness gate
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser: FirebaseUser | null) => {
       if (!fbUser) {
         setCurrentUser(null);
+        setPendingGoogle(null);
         setState((prev) => ({ ...prev, currentUserId: null }));
         setAuthReady(true);
         return;
@@ -145,13 +163,19 @@ export default function App() {
 
       try {
         const isAdmin = await checkIsAdminInFirestore(fbUser.uid, fbUser.email, fbUser.emailVerified);
-        const profile = await fetchUserProfile(fbUser.uid);
+        let profile: UserAccount | null = null;
+        try {
+          profile = await fetchUserProfile(fbUser.uid);
+        } catch (profileErr) {
+          console.error('Profile fetch warning:', profileErr);
+        }
 
         if (profile) {
           const resolved: UserAccount = {
             ...profile,
             role: isAdmin ? 'admin' : profile.role,
           };
+          setPendingGoogle(null);
           setCurrentUser(resolved);
           setState((prev) => ({ ...prev, currentUserId: resolved.id }));
           const scoped = await fetchScopedCollections(fbUser.uid, isAdmin);
@@ -162,9 +186,41 @@ export default function App() {
             payments: scoped.payments,
             waitlist: isAdmin ? scoped.waitlist : [],
           }));
+        } else if (isAdmin) {
+          const adminUser: UserAccount = {
+            id: fbUser.uid,
+            fullName: fbUser.displayName || 'Administrator',
+            email: fbUser.email || '',
+            university: 'StudyBuddy (Bakı)',
+            role: 'admin',
+            plan: 'pilot',
+            verified: fbUser.emailVerified,
+            status: 'active',
+            createdAt: new Date().toISOString().slice(0, 10),
+            totalSpent: 0,
+            totalEarned: 0,
+          };
+          setPendingGoogle(null);
+          setCurrentUser(adminUser);
+          setState((prev) => ({ ...prev, currentUserId: adminUser.id }));
+          const scoped = await fetchScopedCollections(fbUser.uid, true);
+          setState((prev) => ({
+            ...prev,
+            users: scoped.users,
+            bookings: scoped.bookings,
+            payments: scoped.payments,
+            waitlist: scoped.waitlist,
+          }));
         } else {
           // Signed in with Google but hasn't finished university profile onboarding yet
           setCurrentUser(null);
+          setPendingGoogle({
+            uid: fbUser.uid,
+            email: fbUser.email || '',
+            displayName: fbUser.displayName || '',
+            emailVerified: fbUser.emailVerified,
+          });
+          setAuthOpen(true);
         }
       } catch {
         setCurrentUser(null);
@@ -305,6 +361,11 @@ export default function App() {
       await handleAuthComplete(adminUser);
       return { ok: true };
     } catch (err) {
+      const code = extractFirebaseErrorCode(err);
+      if (code === 'auth/popup-blocked' && !isEmbeddedIframe()) {
+        await signInWithRedirect(auth, googleProvider);
+        return { ok: true };
+      }
       console.error('Google admin sign-in error:', err);
       return {
         ok: false,
@@ -842,7 +903,11 @@ export default function App() {
       <AuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
-        onAuthComplete={(user) => void handleAuthComplete(user)}
+        initialPendingGoogle={pendingGoogle}
+        onAuthComplete={(user) => {
+          setPendingGoogle(null);
+          void handleAuthComplete(user);
+        }}
       />
 
       <BookingsDrawer

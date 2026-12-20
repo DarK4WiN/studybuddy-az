@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Loader2, ShieldCheck, X } from 'lucide-react';
-import { signInWithPopup, signOut } from 'firebase/auth';
+import { ExternalLink, Loader2, ShieldCheck, X } from 'lucide-react';
+import { signInWithPopup, signInWithRedirect, signOut } from 'firebase/auth';
 import { UNIVERSITIES } from '../data/seed';
 import { useLanguage } from '../i18n/LanguageContext';
-import { extractFirebaseErrorCode, formatAuthError } from '../lib/authError';
+import { extractFirebaseErrorCode, formatAuthError, isEmbeddedIframe } from '../lib/authError';
 import { auth, googleProvider } from '../lib/firebase';
 import {
   checkIsAdminInFirestore,
@@ -12,24 +12,26 @@ import {
 } from '../lib/firestoreService';
 import type { UserAccount } from '../types';
 
-interface AuthModalProps {
-  open: boolean;
-  onClose: () => void;
-  onAuthComplete: (user: UserAccount) => void;
-}
-
-interface PendingGoogleProfile {
+export interface PendingGoogleProfile {
   uid: string;
   email: string;
   displayName: string;
   emailVerified: boolean;
 }
 
-export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
+interface AuthModalProps {
+  open: boolean;
+  onClose: () => void;
+  initialPendingGoogle?: PendingGoogleProfile | null;
+  onAuthComplete: (user: UserAccount) => void;
+}
+
+export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthComplete }: AuthModalProps) {
   const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [pendingGoogle, setPendingGoogle] = useState<PendingGoogleProfile | null>(null);
+  const [isPopupBlocked, setIsPopupBlocked] = useState(false);
+  const [pendingGoogle, setPendingGoogle] = useState<PendingGoogleProfile | null>(initialPendingGoogle);
 
   const [fullName, setFullName] = useState('');
   const [university, setUniversity] = useState('');
@@ -38,8 +40,16 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
+    if (initialPendingGoogle) {
+      setPendingGoogle(initialPendingGoogle);
+      setFullName((prev) => prev || initialPendingGoogle.displayName || '');
+    }
+  }, [initialPendingGoogle]);
+
+  useEffect(() => {
     if (!open) {
       setError('');
+      setIsPopupBlocked(false);
       setFieldErrors({});
     }
   }, [open]);
@@ -48,6 +58,7 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
 
   const handleGoogleSignIn = async () => {
     setError('');
+    setIsPopupBlocked(false);
     setLoading(true);
     try {
       const cred = await signInWithPopup(auth, googleProvider);
@@ -79,6 +90,14 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
       });
       setFullName(fbUser.displayName || '');
     } catch (err) {
+      const code = extractFirebaseErrorCode(err);
+      if (code === 'auth/popup-blocked') {
+        if (!isEmbeddedIframe()) {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        setIsPopupBlocked(true);
+      }
       console.error('Google sign-in error:', err);
       setError(formatAuthError(err, t.errors, window.location.hostname));
     } finally {
@@ -214,9 +233,20 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
               </button>
 
               {error && (
-                <p role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-lg">
-                  {error}
-                </p>
+                <div role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-lg space-y-2">
+                  <p>{error}</p>
+                  {isPopupBlocked && (
+                    <a
+                      href={window.location.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-semibold underline hover:text-rose-900"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      {t.errors.openNewTab}
+                    </a>
+                  )}
+                </div>
               )}
 
               <div className="flex items-start gap-2.5 pt-3 border-t border-slate-100 text-xs text-slate-500">
