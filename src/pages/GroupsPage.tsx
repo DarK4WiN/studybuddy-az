@@ -28,7 +28,7 @@ export function GroupsPage({
   const [modalOpen, setModalOpen] = useState(false);
 
   const [title, setTitle] = useState('');
-  const [university, setUniversity] = useState(UNIVERSITIES[4]);
+  const [university, setUniversity] = useState(UNIVERSITIES[0]);
   const [category, setCategory] = useState<SubjectCategory>(SUBJECT_CATEGORIES[0]);
   const [subject, setSubject] = useState('');
   const [meetingTime, setMeetingTime] = useState(t.groups.timeDefault);

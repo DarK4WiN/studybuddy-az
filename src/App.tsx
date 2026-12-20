@@ -12,6 +12,7 @@ import { Header } from './components/Header';
 import { createSeedState } from './data/seed';
 import { useLanguage } from './i18n/LanguageContext';
 import { TRANSLATIONS, translateDayFull } from './i18n/translations';
+import { formatAuthError } from './lib/authError';
 import { auth, googleProvider, testConnection } from './lib/firebase';
 import {
   checkIsAdminInFirestore,
@@ -268,27 +269,47 @@ export default function App() {
         };
       }
 
-      let profile = await fetchUserProfile(fbUser.uid);
-      if (!profile) {
-        profile = await createUserProfileInFirestore({
-          uid: fbUser.uid,
-          fullName: fbUser.displayName || 'Administrator',
-          email: fbUser.email || '',
-          university: 'Xəzər Universiteti',
-          role: 'student',
-          verified: fbUser.emailVerified,
-        });
+      let profile: UserAccount | null = null;
+      try {
+        profile = await fetchUserProfile(fbUser.uid);
+        if (!profile) {
+          profile = await createUserProfileInFirestore({
+            uid: fbUser.uid,
+            fullName: fbUser.displayName || 'Administrator',
+            email: fbUser.email || '',
+            university: 'StudyBuddy (Bakı)',
+            role: 'student',
+            verified: fbUser.emailVerified,
+          });
+        }
+      } catch (profileErr) {
+        console.error('Admin profile sync warning:', profileErr);
       }
 
-      const adminUser: UserAccount = { ...profile, role: 'admin' };
+      const adminUser: UserAccount = profile
+        ? { ...profile, role: 'admin' }
+        : {
+            id: fbUser.uid,
+            fullName: fbUser.displayName || 'Administrator',
+            email: fbUser.email || '',
+            university: 'StudyBuddy (Bakı)',
+            role: 'admin',
+            plan: 'pilot',
+            verified: fbUser.emailVerified,
+            status: 'active',
+            createdAt: new Date().toISOString().slice(0, 10),
+            totalSpent: 0,
+            totalEarned: 0,
+          };
+
       await handleAuthComplete(adminUser);
       return { ok: true };
     } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('popup-closed-by-user')) {
-        return { ok: false, error: t.errors.popupClosed };
-      }
-      return { ok: false, error: t.errors.googleSignInError };
+      console.error('Google admin sign-in error:', err);
+      return {
+        ok: false,
+        error: formatAuthError(err, t.errors, window.location.hostname),
+      };
     }
   };
 

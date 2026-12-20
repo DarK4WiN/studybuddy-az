@@ -99,6 +99,10 @@ export interface Translations {
     reload: string;
     adminNoAccess: string;
     popupClosed: string;
+    popupBlocked: string;
+    unauthorizedDomain: (hostname: string) => string;
+    operationNotAllowed: string;
+    networkError: string;
     googleSignInError: string;
   };
   auth: {
@@ -107,17 +111,13 @@ export interface Translations {
     introPrefix: string;
     introSuffix: string;
     googleBtn: string;
-    khazarNotePrefix: string;
-    khazarNoteSuffix: string;
+    verificationNote: string;
     accountLabel: string;
     fullNameLabel: string;
     fullNamePlaceholder: string;
     universityLabel: string;
-    khazarIdLabel: string;
     studentIdOptionalLabel: string;
-    khazarIdPlaceholder: string;
     studentIdPlaceholder: string;
-    khazarIdHint: string;
     goalLabel: string;
     goalStudent: string;
     goalTutor: string;
@@ -125,8 +125,6 @@ export interface Translations {
     errSuspended: string;
     errFullName: string;
     errUniversity: string;
-    errKhazarEmail: string;
-    errKhazarId: string;
     errStudentId: string;
     errSaveProfile: string;
   };
@@ -626,6 +624,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reload: 'Səhifəni yenilə',
       adminNoAccess: 'Bu Google hesabının administrator icazəsi yoxdur.',
       popupClosed: 'Giriş pəncərəsi bağlandı.',
+      popupBlocked: 'Brauzer giriş pəncərəsini blokladı. Zəhmət olmasa bu sayt üçün pop-up icazəsini aktiv edin.',
+      unauthorizedDomain: (hostname) =>
+        `Bu domen (${hostname}) Firebase Authentication → Settings → Authorized domains siyahısına əlavə edilməyib.`,
+      operationNotAllowed:
+        'Firebase Console → Authentication → Sign-in method bölməsində Google ilə giriş aktiv edilməyib.',
+      networkError: 'Şəbəkə xətası baş verdi. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.',
       googleSignInError: 'Google ilə giriş zamanı xəta baş verdi.',
     },
     auth: {
@@ -635,17 +639,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       introSuffix:
         ') və ya Google hesabınızla birbaşa daxil olun. Qeydiyyatınız real verilənlər bazasında saxlanılır.',
       googleBtn: 'Google ilə daxil ol',
-      khazarNotePrefix: 'İlk dəfə daxil olan tələbələrdən universitet adı və (Xəzər Universiteti üçün) ',
-      khazarNoteSuffix: ' ilə başlayan tələbə ID-si tələb olunur.',
+      verificationNote:
+        'Bütün Bakı universitetlərinin tələbələri ilk giriş zamanı öz universitetini seçir; tələbə bileti / ID istəyə bağlıdır.',
       accountLabel: 'Giriş hesabı:',
       fullNameLabel: 'Ad və soyad *',
       fullNamePlaceholder: 'Məs: Kamran Əliyev',
       universityLabel: 'Universitet *',
-      khazarIdLabel: 'Xəzər ID (B ilə başlayan) *',
       studentIdOptionalLabel: 'Tələbə bileti / ID (istəyə bağlı)',
-      khazarIdPlaceholder: 'Məs: B23456789',
-      studentIdPlaceholder: 'Məs: 2401552',
-      khazarIdHint: 'Xəzər Universiteti üçün B ilə başlayan ID tələb olunur.',
+      studentIdPlaceholder: 'Məs: 2401552 və ya B23456789',
       goalLabel: 'Məqsədiniz',
       goalStudent: 'Öyrənmək istəyirəm',
       goalTutor: 'Dərs deyib qazanmaq istəyirəm',
@@ -653,8 +654,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       errSuspended: 'Bu hesab müvəqqəti dayandırılıb.',
       errFullName: 'Zəhmət olmasa ad və soyadınızı tam daxil edin.',
       errUniversity: 'Universitetinizi seçin.',
-      errKhazarEmail: 'Xəzər Universiteti üçün @khazar.org Google hesabınızla daxil olmağınız tövsiyə olunur.',
-      errKhazarId: 'Xəzər ID "B" hərfi ilə başlamalı və ardınca 6–10 rəqəm olmalıdır (məs: B23456789).',
       errStudentId: 'Tələbə bileti / ID nömrəsi düzgün formatda deyil.',
       errSaveProfile: 'Profil bazaya yazılarkən xəta baş verdi. Yenidən cəhd edin.',
     },
@@ -963,7 +962,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Tez-tez verilən suallar.',
       subtitle: 'Platforma, təsdiqləmə, cədvəl və komissiya haqqında bütün detallar.',
       searchAria: 'Suallar arasında axtar',
-      searchPlaceholder: 'Sual axtar... (məs: komissiya, Xəzər ID, cədvəl)',
+      searchPlaceholder: 'Sual axtar... (məs: komissiya, tələbə ID, cədvəl)',
       categoryAria: 'FAQ kateqoriyası',
       empty: 'Bu sorğuya uyğun sual tapılmadı.',
       categories: {
@@ -999,7 +998,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           categoryKey: 'safety',
           question: 'Qeydiyyat üçün hansı məlumatlar tələb olunur?',
           answer:
-            'Bütün Bakı universitetlərinin tələbələri Google hesabı və ya rəsmi universitet e-poçtu (.edu.az, @khazar.org, @ufaz.az) ilə daxil ola bilər. İlk giriş zamanı universitet adı və Xəzər Universiteti tələbələri üçün B ilə başlayan Xəzər ID tələb olunur.',
+            'Bütün Bakı universitetlərinin tələbələri Google hesabı və ya rəsmi universitet e-poçtu (.edu.az, @ufaz.az, @khazar.org) ilə daxil ola bilər. İlk giriş zamanı universitetinizi seçirsiniz; tələbə bileti / ID əlavə etmək istəyə bağlıdır.',
         },
         {
           id: 'f5',
@@ -1252,6 +1251,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reload: 'Reload page',
       adminNoAccess: 'This Google account does not have administrator access.',
       popupClosed: 'Sign-in popup was closed.',
+      popupBlocked: 'The browser blocked the sign-in popup. Please allow popups for this site and try again.',
+      unauthorizedDomain: (hostname) =>
+        `This domain (${hostname}) is not listed under Firebase Authentication → Settings → Authorized domains.`,
+      operationNotAllowed:
+        'Google sign-in is not enabled under Firebase Console → Authentication → Sign-in method.',
+      networkError: 'A network error occurred. Check your internet connection and try again.',
       googleSignInError: 'An error occurred during Google sign-in.',
     },
     auth: {
@@ -1260,17 +1265,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       introPrefix: 'Sign in directly with your university account (',
       introSuffix: ') or Google account. Your profile is securely stored in our live database.',
       googleBtn: 'Continue with Google',
-      khazarNotePrefix: 'First-time students provide their university and (for Khazar University) a student ID starting with ',
-      khazarNoteSuffix: '.',
+      verificationNote:
+        'Students from all Baku universities select their university on first sign-in; adding a student ID is optional.',
       accountLabel: 'Signed in as:',
       fullNameLabel: 'Full name *',
       fullNamePlaceholder: 'e.g. Kamran Aliyev',
       universityLabel: 'University *',
-      khazarIdLabel: 'Khazar ID (starts with B) *',
       studentIdOptionalLabel: 'Student ID (optional)',
-      khazarIdPlaceholder: 'e.g. B23456789',
-      studentIdPlaceholder: 'e.g. 2401552',
-      khazarIdHint: 'Khazar University requires a student ID starting with B.',
+      studentIdPlaceholder: 'e.g. 2401552 or B23456789',
       goalLabel: 'Your goal',
       goalStudent: 'I want to learn',
       goalTutor: 'I want to teach and earn',
@@ -1278,8 +1280,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       errSuspended: 'This account is temporarily suspended.',
       errFullName: 'Please enter your full first and last name.',
       errUniversity: 'Please select your university.',
-      errKhazarEmail: 'We recommend signing in with your @khazar.org Google account for Khazar University.',
-      errKhazarId: 'Khazar ID must start with "B" followed by 6–10 digits (e.g. B23456789).',
       errStudentId: 'Student ID format is invalid.',
       errSaveProfile: 'Could not save your profile. Please try again.',
     },
@@ -1584,7 +1584,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Frequently asked questions.',
       subtitle: 'Everything about verification, scheduling, groups, and commissions.',
       searchAria: 'Search questions',
-      searchPlaceholder: 'Search... (e.g. commission, Khazar ID, schedule)',
+      searchPlaceholder: 'Search... (e.g. commission, student ID, schedule)',
       categoryAria: 'FAQ category',
       empty: 'No questions matched your search.',
       categories: {
@@ -1620,7 +1620,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           categoryKey: 'safety',
           question: 'What is required to sign up?',
           answer:
-            'Students from any Baku university can sign in via Google or their university email (.edu.az, @khazar.org, @ufaz.az). First-time sign-ins require selecting a university, and Khazar University students must enter a student ID starting with B.',
+            'Students from any Baku university can sign in via Google or their university email (.edu.az, @ufaz.az, @khazar.org). First-time sign-ins require selecting your university; entering a student ID is optional.',
         },
         {
           id: 'f5',
@@ -1872,6 +1872,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       reload: 'Обновить страницу',
       adminNoAccess: 'У этого аккаунта Google нет прав администратора.',
       popupClosed: 'Окно входа было закрыто.',
+      popupBlocked: 'Браузер заблокировал окно входа. Разрешите всплывающие окна для этого сайта.',
+      unauthorizedDomain: (hostname) =>
+        `Этот домен (${hostname}) не добавлен в Firebase Authentication → Settings → Authorized domains.`,
+      operationNotAllowed:
+        'Вход через Google не включен в Firebase Console → Authentication → Sign-in method.',
+      networkError: 'Ошибка сети. Проверьте подключение к интернету и попробуйте снова.',
       googleSignInError: 'Ошибка при входе через Google.',
     },
     auth: {
@@ -1880,17 +1886,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       introPrefix: 'Войдите напрямую с университетским аккаунтом (',
       introSuffix: ') или аккаунтом Google. Данные надежно сохраняются в реальной базе.',
       googleBtn: 'Войти через Google',
-      khazarNotePrefix: 'При первом входе укажите университет и (для Хазарского университета) ID, начинающийся с ',
-      khazarNoteSuffix: '.',
+      verificationNote:
+        'Студенты всех вузов Баку выбирают свой университет при первом входе; студенческий ID указывается по желанию.',
       accountLabel: 'Аккаунт входа:',
       fullNameLabel: 'Имя и фамилия *',
       fullNamePlaceholder: 'Напр.: Камран Алиев',
       universityLabel: 'Университет *',
-      khazarIdLabel: 'Khazar ID (начинается с B) *',
       studentIdOptionalLabel: 'Студенческий ID (необязательно)',
-      khazarIdPlaceholder: 'Напр.: B23456789',
-      studentIdPlaceholder: 'Напр.: 2401552',
-      khazarIdHint: 'Для Хазарского университета нужен ID, начинающийся с B.',
+      studentIdPlaceholder: 'Напр.: 2401552 или B23456789',
       goalLabel: 'Ваша цель',
       goalStudent: 'Хочу учиться',
       goalTutor: 'Хочу преподавать и зарабатывать',
@@ -1898,8 +1901,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       errSuspended: 'Этот аккаунт временно заблокирован.',
       errFullName: 'Пожалуйста, введите имя и фамилию полностью.',
       errUniversity: 'Выберите ваш университет.',
-      errKhazarEmail: 'Для Хазарского университета рекомендуется вход через @khazar.org.',
-      errKhazarId: 'Khazar ID должен начинаться с «B» и содержать 6–10 цифр (напр.: B23456789).',
       errStudentId: 'Неверный формат студенческого ID.',
       errSaveProfile: 'Не удалось сохранить профиль. Попробуйте снова.',
     },
@@ -2204,7 +2205,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Часто задаваемые вопросы.',
       subtitle: 'Все о проверке аккаунтов, расписании, группах и комиссиях.',
       searchAria: 'Поиск по вопросам',
-      searchPlaceholder: 'Поиск... (напр.: комиссия, Khazar ID, расписание)',
+      searchPlaceholder: 'Поиск... (напр.: комиссия, студенческий ID, расписание)',
       categoryAria: 'Категория FAQ',
       empty: 'По вашему запросу ничего не найдено.',
       categories: {
@@ -2240,7 +2241,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           categoryKey: 'safety',
           question: 'Что нужно для регистрации?',
           answer:
-            'Студенты любого вуза Баку могут войти через Google или университетскую почту (.edu.az, @khazar.org, @ufaz.az). При первом входе указывается университет, а для студентов Хазарского университета обязателен ID, начинающийся с B.',
+            'Студенты любого вуза Баку могут войти через Google или университетскую почту (.edu.az, @ufaz.az, @khazar.org). При первом входе нужно выбрать университет; студенческий ID указывается по желанию.',
         },
         {
           id: 'f5',

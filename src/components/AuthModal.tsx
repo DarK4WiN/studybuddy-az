@@ -3,6 +3,7 @@ import { Loader2, ShieldCheck, X } from 'lucide-react';
 import { signInWithPopup, signOut } from 'firebase/auth';
 import { UNIVERSITIES } from '../data/seed';
 import { useLanguage } from '../i18n/LanguageContext';
+import { extractFirebaseErrorCode, formatAuthError } from '../lib/authError';
 import { auth, googleProvider } from '../lib/firebase';
 import {
   checkIsAdminInFirestore,
@@ -10,7 +11,6 @@ import {
   fetchUserProfile,
 } from '../lib/firestoreService';
 import type { UserAccount } from '../types';
-import { isKhazarUser } from '../utils/studybuddy';
 
 interface AuthModalProps {
   open: boolean;
@@ -46,8 +46,6 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
 
   if (!open) return null;
 
-  const needsKhazarId = pendingGoogle ? isKhazarUser(pendingGoogle.email, university) : false;
-
   const handleGoogleSignIn = async () => {
     setError('');
     setLoading(true);
@@ -81,12 +79,8 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
       });
       setFullName(fbUser.displayName || '');
     } catch (err) {
-      const message = err instanceof Error ? err.message : '';
-      if (message.includes('popup-closed-by-user')) {
-        setError(t.errors.popupClosed);
-      } else {
-        setError(t.errors.googleSignInError);
-      }
+      console.error('Google sign-in error:', err);
+      setError(formatAuthError(err, t.errors, window.location.hostname));
     } finally {
       setLoading(false);
     }
@@ -106,14 +100,7 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
     if (!university) {
       errs.university = t.auth.errUniversity;
     }
-    if (needsKhazarId) {
-      if (!pendingGoogle.email.toLowerCase().endsWith('@khazar.org')) {
-        errs.email = t.auth.errKhazarEmail;
-      }
-      if (!/^B\d{6,10}$/.test(trimmedId)) {
-        errs.studentId = t.auth.errKhazarId;
-      }
-    } else if (trimmedId && trimmedId.length < 4) {
+    if (trimmedId && trimmedId.length < 4) {
       errs.studentId = t.auth.errStudentId;
     }
 
@@ -126,7 +113,7 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
       const emailLower = pendingGoogle.email.toLowerCase();
       const verifiedEmail =
         pendingGoogle.emailVerified &&
-        (emailLower.endsWith('@khazar.org') || emailLower.endsWith('.edu.az') || emailLower.endsWith('@ufaz.az'));
+        (emailLower.endsWith('.edu.az') || emailLower.endsWith('@ufaz.az') || emailLower.endsWith('@khazar.org'));
 
       const profile = await createUserProfileInFirestore({
         uid: pendingGoogle.uid,
@@ -150,8 +137,10 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
       });
       setPendingGoogle(null);
       onClose();
-    } catch {
-      setError(t.auth.errSaveProfile);
+    } catch (err) {
+      console.error('Save profile error:', err);
+      const code = extractFirebaseErrorCode(err);
+      setError(code ? `${t.auth.errSaveProfile} (${code})` : t.auth.errSaveProfile);
     } finally {
       setLoading(false);
     }
@@ -187,8 +176,9 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
             <div className="space-y-5">
               <p className="text-sm text-slate-600 leading-relaxed">
                 {t.auth.introPrefix}
-                <span className="font-mono text-xs">@khazar.org</span>,{' '}
-                <span className="font-mono text-xs">.edu.az</span>
+                <span className="font-mono text-xs">.edu.az</span>,{' '}
+                <span className="font-mono text-xs">@ufaz.az</span>,{' '}
+                <span className="font-mono text-xs">@khazar.org</span>
                 {t.auth.introSuffix}
               </p>
 
@@ -231,11 +221,7 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
 
               <div className="flex items-start gap-2.5 pt-3 border-t border-slate-100 text-xs text-slate-500">
                 <ShieldCheck className="w-4 h-4 text-[#0B63F6] shrink-0 mt-0.5" />
-                <p>
-                  {t.auth.khazarNotePrefix}
-                  <strong>B</strong>
-                  {t.auth.khazarNoteSuffix}
-                </p>
+                <p>{t.auth.verificationNote}</p>
               </div>
             </div>
           ) : (
@@ -282,21 +268,17 @@ export function AuthModal({ open, onClose, onAuthComplete }: AuthModalProps) {
 
               <div>
                 <label htmlFor="onb-student-id" className="block text-xs font-semibold text-slate-700 mb-1">
-                  {needsKhazarId ? t.auth.khazarIdLabel : t.auth.studentIdOptionalLabel}
+                  {t.auth.studentIdOptionalLabel}
                 </label>
                 <input
                   id="onb-student-id"
                   type="text"
                   value={studentId}
                   onChange={(e) => setStudentId(e.target.value)}
-                  placeholder={needsKhazarId ? t.auth.khazarIdPlaceholder : t.auth.studentIdPlaceholder}
+                  placeholder={t.auth.studentIdPlaceholder}
                   className="w-full px-3.5 py-2 text-sm font-mono uppercase rounded-lg border border-slate-300 focus:border-[#0B63F6] focus:outline-none"
                 />
-                {needsKhazarId && !fieldErrors.studentId && (
-                  <p className="text-[11px] text-slate-500 mt-1">{t.auth.khazarIdHint}</p>
-                )}
                 {fieldErrors.studentId && <p className="text-xs text-rose-700 mt-1">{fieldErrors.studentId}</p>}
-                {fieldErrors.email && <p className="text-[11px] text-amber-700 mt-1">{fieldErrors.email}</p>}
               </div>
 
               <div>
