@@ -245,6 +245,50 @@ export async function createUserProfileInFirestore(input: {
   }
 }
 
+export async function updateOwnUserProfileInFirestore(input: {
+  uid: string;
+  email: string;
+  verified: boolean;
+  isAdmin: boolean;
+  fullName: string;
+  university: string;
+  studentId?: string;
+  role: 'student' | 'tutor' | 'admin';
+}): Promise<void> {
+  const path = `users/${input.uid}`;
+  const trimmedName = input.fullName.trim().slice(0, 120);
+  const trimmedUni = input.university.trim().slice(0, 120);
+  const trimmedId = input.studentId?.trim().toUpperCase().slice(0, 32) ?? '';
+  const safeRole = input.isAdmin ? (input.role === 'admin' ? 'admin' : input.role) : input.role === 'admin' ? 'student' : input.role;
+
+  try {
+    const snap = await getDoc(doc(db, 'users', input.uid));
+    if (!snap.exists()) {
+      await createUserProfileInFirestore({
+        uid: input.uid,
+        fullName: trimmedName,
+        email: input.email,
+        studentId: trimmedId || undefined,
+        university: trimmedUni,
+        role: safeRole === 'tutor' ? 'tutor' : 'student',
+        verified: input.verified,
+      });
+      return;
+    }
+
+    const patch: Record<string, unknown> = {
+      fullName: trimmedName,
+      university: trimmedUni,
+      studentId: trimmedId,
+      role: safeRole,
+      updatedAt: serverTimestamp(),
+    };
+    await updateDoc(doc(db, 'users', input.uid), patch);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
 export async function fetchScopedCollections(uid: string, isAdmin: boolean): Promise<{
   users: UserAccount[];
   bookings: Booking[];

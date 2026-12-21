@@ -48,6 +48,7 @@ import {
   updateBookingStatusInFirestore,
   updateCommissionInFirestore,
   updateGroupMembersInFirestore,
+  updateOwnUserProfileInFirestore,
   updatePaymentByAdminInFirestore,
   updateUserByAdminInFirestore,
 } from './lib/firestoreService';
@@ -59,6 +60,7 @@ import { GroupsPage } from './pages/GroupsPage';
 import { HomePage } from './pages/HomePage';
 import { InfoPages } from './pages/InfoPages';
 import { MessagesPage } from './pages/MessagesPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { TutorProfilePage } from './pages/TutorProfilePage';
 import { TutorsPage } from './pages/TutorsPage';
 import type {
@@ -90,6 +92,7 @@ function parseLocation(): { route: RoutePath; tutorId: string | null } {
     '/groups',
     '/become-a-buddy',
     '/messages',
+    '/profile',
     '/faq',
     '/admin',
     '/about',
@@ -366,6 +369,45 @@ export default function App() {
     setAuthOpen(false);
     setState((prev) => ({ ...prev, currentUserId: null }));
     setToast(t.toasts.loggedOut);
+  };
+
+  const handleUpdateOwnProfile = async (patch: {
+    fullName: string;
+    university: string;
+    studentId?: string;
+    role: 'student' | 'tutor' | 'admin';
+  }): Promise<boolean> => {
+    if (!currentUser || !auth.currentUser) return false;
+    try {
+      await updateOwnUserProfileInFirestore({
+        uid: auth.currentUser.uid,
+        email: currentUser.email,
+        verified: currentUser.verified,
+        isAdmin: currentUser.role === 'admin',
+        fullName: patch.fullName,
+        university: patch.university,
+        studentId: patch.studentId,
+        role: currentUser.role === 'admin' ? 'admin' : patch.role,
+      });
+      const updated: UserAccount = {
+        ...currentUser,
+        fullName: patch.fullName,
+        university: patch.university,
+        studentId: patch.studentId,
+        role: currentUser.role === 'admin' ? 'admin' : patch.role,
+      };
+      setCurrentUser(updated);
+      setState((prev) => ({
+        ...prev,
+        users: prev.users.map((u) => (u.id === updated.id ? updated : u)),
+      }));
+      setToast(t.toasts.profileSaved);
+      return true;
+    } catch (err) {
+      console.error('Update own profile error:', err);
+      setToast(t.toasts.profileSaveError);
+      return false;
+    }
   };
 
   const handleGoogleAdminSignIn = async (): Promise<{ ok: boolean; error?: string; code?: string }> => {
@@ -864,6 +906,7 @@ export default function App() {
         bookingsCount={myBookings.length}
         unreadMessages={unreadMessages}
         onOpenBookings={() => setBookingsOpen(true)}
+        onOpenProfile={() => navigate('/profile')}
         onOpenAuth={() => setAuthOpen(true)}
         onLogout={() => void handleLogout()}
         isDarkHero={isDarkHero}
@@ -932,6 +975,20 @@ export default function App() {
             onSendMessage={handleSendMessage}
             onOpenTutorProfile={(id) => navigate('/tutors', id)}
             onRequireAuth={() => setAuthOpen(true)}
+          />
+        ) : route === '/profile' ? (
+          <ProfilePage
+            currentUser={currentUser}
+            bookings={myBookings}
+            groups={state.groups}
+            tutors={state.tutors}
+            bookmarks={state.bookmarks}
+            onSaveProfile={handleUpdateOwnProfile}
+            onOpenBookings={() => setBookingsOpen(true)}
+            onOpenAuth={() => setAuthOpen(true)}
+            onSelectTutor={(id) => navigate('/tutors', id)}
+            onNavigate={(p) => navigate(p)}
+            onLogout={() => void handleLogout()}
           />
         ) : route === '/faq' ? (
           <FaqPage />
@@ -1003,6 +1060,7 @@ export default function App() {
         bookings={myBookings}
         onUpdateStatus={handleUpdateBookingStatus}
         onOpenProfile={(id) => navigate('/tutors', id)}
+        onOpenAccountProfile={() => navigate('/profile')}
         onLogout={() => void handleLogout()}
         onOpenAuth={() => setAuthOpen(true)}
       />

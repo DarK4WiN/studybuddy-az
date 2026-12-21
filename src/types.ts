@@ -6,6 +6,7 @@ export type RoutePath =
   | '/groups'
   | '/become-a-buddy'
   | '/messages'
+  | '/profile'
   | '/faq'
   | '/admin'
   | '/about'

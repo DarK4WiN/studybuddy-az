@@ -54,6 +54,7 @@ export interface Translations {
     becomeBuddy: string;
     messages: string;
     admin: string;
+    profile: string;
     myLessons: string;
     signIn: string;
     signInRegister: string;
@@ -92,6 +93,48 @@ export interface Translations {
     commissionSaved: string;
     catalogSeeded: (count: number) => string;
     catalogRefreshed: string;
+    profileSaved: string;
+    profileSaveError: string;
+  };
+  profile: {
+    title: string;
+    subtitle: string;
+    signInTitle: string;
+    signInDesc: string;
+    editTitle: string;
+    editSubtitle: string;
+    fullNameLabel: string;
+    universityLabel: string;
+    studentIdLabel: string;
+    studentIdPlaceholder: string;
+    roleLabel: string;
+    roleAdminLocked: string;
+    saveChanges: string;
+    savedNote: string;
+    errFullName: string;
+    errUniversity: string;
+    errStudentId: string;
+    accountSummary: string;
+    emailLabel: string;
+    planLabel: string;
+    statusLabel: string;
+    memberSinceLabel: string;
+    totalSpentLabel: string;
+    totalEarnedLabel: string;
+    statsBookings: string;
+    statsCompleted: string;
+    statsGroups: string;
+    statsSavedTutors: string;
+    recentBookingsTitle: string;
+    recentBookingsEmpty: string;
+    viewAllBookings: string;
+    myGroupsTitle: string;
+    myGroupsEmpty: string;
+    browseGroups: string;
+    savedTutorsTitle: string;
+    savedTutorsEmpty: string;
+    browseTutors: string;
+    openAdminPanel: string;
   };
   errors: {
     title: string;
@@ -582,6 +625,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       becomeBuddy: 'Dərs deyən ol',
       messages: 'Mesajlar',
       admin: 'Admin',
+      profile: 'Profil',
       myLessons: 'Dərslərim',
       signIn: 'Giriş',
       signInRegister: 'Giriş / Qeydiyyat',
@@ -620,6 +664,48 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       commissionSaved: 'Komissiya ayarları yadda saxlanıldı',
       catalogSeeded: (count) => `${count} sənəd Firestore bazasına yazıldı`,
       catalogRefreshed: 'Məlumatlar Firestore bazasından yeniləndi',
+      profileSaved: 'Profil məlumatları yadda saxlanıldı',
+      profileSaveError: 'Profil yenilənərkən xəta baş verdi. Yenidən cəhd edin.',
+    },
+    profile: {
+      title: 'Profilim',
+      subtitle: 'Şəxsi məlumatlarınızı, rezervasiyalarınızı və hesab statusunuzu buradan idarə edin.',
+      signInTitle: 'Profilə baxmaq üçün daxil olun',
+      signInDesc: 'Rezervasiyalarınızı, qoşulduğunuz qrupları və profil ayarlarınızı görmək üçün Google hesabınızla daxil olun.',
+      editTitle: 'Profil məlumatlarını redaktə et',
+      editSubtitle: 'Dəyişikliklər birbaşa hesabınıza yazılır.',
+      fullNameLabel: 'Ad və soyad',
+      universityLabel: 'Universitet',
+      studentIdLabel: 'Tələbə bileti / ID (istəyə bağlı)',
+      studentIdPlaceholder: 'Məs: SB-2026-0412',
+      roleLabel: 'Hesab rolu',
+      roleAdminLocked: 'Administrator rolu təhlükəsizlik səbəbindən dəyişdirilmir.',
+      saveChanges: 'Dəyişiklikləri yadda saxla',
+      savedNote: 'Profil yeniləndi.',
+      errFullName: 'Ad və soyadınızı tam daxil edin (ən azı 3 simvol).',
+      errUniversity: 'Zəhmət olmasa universitetinizi seçin.',
+      errStudentId: 'Tələbə ID ən azı 4 simvol olmalıdır.',
+      accountSummary: 'Hesab xülasəsi',
+      emailLabel: 'E-poçt',
+      planLabel: 'Tarif planı',
+      statusLabel: 'Status',
+      memberSinceLabel: 'Qoşulma tarixi',
+      totalSpentLabel: 'Ümumi xərc',
+      totalEarnedLabel: 'Ümumi gəlir',
+      statsBookings: 'Rezervasiyalar',
+      statsCompleted: 'Tamamlanmış',
+      statsGroups: 'Qruplarım',
+      statsSavedTutors: 'Yadda saxlanan',
+      recentBookingsTitle: 'Son rezervasiyalar',
+      recentBookingsEmpty: 'Hələ rezervasiyanız yoxdur.',
+      viewAllBookings: 'Hamısına bax',
+      myGroupsTitle: 'Qoşulduğum qruplar',
+      myGroupsEmpty: 'Hələ heç bir imtahan qrupuna qoşulmamısınız.',
+      browseGroups: 'Qruplara bax',
+      savedTutorsTitle: 'Yadda saxladığım dərs tərəfdaşları',
+      savedTutorsEmpty: 'Hələ heç bir profili yadda saxlamamısınız.',
+      browseTutors: 'Tərəfdaş tap',
+      openAdminPanel: 'Admin panel',
     },
     errors: {
       title: 'Xəta baş verdi',
@@ -1214,6 +1300,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       becomeBuddy: 'Become a tutor',
       messages: 'Messages',
       admin: 'Admin',
+      profile: 'Profile',
       myLessons: 'My lessons',
       signIn: 'Sign in',
       signInRegister: 'Sign in / Register',
@@ -1252,6 +1339,48 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       commissionSaved: 'Commission settings saved',
       catalogSeeded: (count) => `${count} documents written to Firestore`,
       catalogRefreshed: 'Data refreshed from Firestore',
+      profileSaved: 'Profile details saved',
+      profileSaveError: 'Could not update your profile. Please try again.',
+    },
+    profile: {
+      title: 'My profile',
+      subtitle: 'Manage your personal details, bookings, and account status here.',
+      signInTitle: 'Sign in to view your profile',
+      signInDesc: 'Sign in with Google to view your bookings, joined study groups, and profile settings.',
+      editTitle: 'Edit profile details',
+      editSubtitle: 'Changes are saved directly to your account.',
+      fullNameLabel: 'Full name',
+      universityLabel: 'University',
+      studentIdLabel: 'Student ID (optional)',
+      studentIdPlaceholder: 'e.g. SB-2026-0412',
+      roleLabel: 'Account role',
+      roleAdminLocked: 'Administrator role cannot be changed for security.',
+      saveChanges: 'Save changes',
+      savedNote: 'Profile updated.',
+      errFullName: 'Please enter your full name (at least 3 characters).',
+      errUniversity: 'Please select your university.',
+      errStudentId: 'Student ID must be at least 4 characters.',
+      accountSummary: 'Account summary',
+      emailLabel: 'Email',
+      planLabel: 'Plan',
+      statusLabel: 'Status',
+      memberSinceLabel: 'Member since',
+      totalSpentLabel: 'Total spent',
+      totalEarnedLabel: 'Total earned',
+      statsBookings: 'Bookings',
+      statsCompleted: 'Completed',
+      statsGroups: 'Groups',
+      statsSavedTutors: 'Saved tutors',
+      recentBookingsTitle: 'Recent bookings',
+      recentBookingsEmpty: 'You have no bookings yet.',
+      viewAllBookings: 'View all',
+      myGroupsTitle: 'Joined study groups',
+      myGroupsEmpty: 'You have not joined any study groups yet.',
+      browseGroups: 'Browse groups',
+      savedTutorsTitle: 'Saved study buddies',
+      savedTutorsEmpty: 'You have not saved any tutor profiles yet.',
+      browseTutors: 'Find a buddy',
+      openAdminPanel: 'Admin panel',
     },
     errors: {
       title: 'Something went wrong',
@@ -1840,6 +1969,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       becomeBuddy: 'Стать репетитором',
       messages: 'Сообщения',
       admin: 'Админ',
+      profile: 'Профиль',
       myLessons: 'Мои занятия',
       signIn: 'Войти',
       signInRegister: 'Вход / Регистрация',
@@ -1878,6 +2008,48 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       commissionSaved: 'Настройки комиссии сохранены',
       catalogSeeded: (count) => `В Firestore записано документов: ${count}`,
       catalogRefreshed: 'Данные обновлены из Firestore',
+      profileSaved: 'Данные профиля сохранены',
+      profileSaveError: 'Не удалось обновить профиль. Попробуйте снова.',
+    },
+    profile: {
+      title: 'Мой профиль',
+      subtitle: 'Управляйте личными данными, бронированиями и статусом аккаунта.',
+      signInTitle: 'Войдите, чтобы открыть профиль',
+      signInDesc: 'Войдите через Google, чтобы просматривать бронирования, группы и настройки профиля.',
+      editTitle: 'Редактировать профиль',
+      editSubtitle: 'Изменения сохраняются напрямую в вашем аккаунте.',
+      fullNameLabel: 'Имя и фамилия',
+      universityLabel: 'Университет',
+      studentIdLabel: 'Студенческий ID (необязательно)',
+      studentIdPlaceholder: 'Напр.: SB-2026-0412',
+      roleLabel: 'Роль аккаунта',
+      roleAdminLocked: 'Роль администратора нельзя изменить в целях безопасности.',
+      saveChanges: 'Сохранить изменения',
+      savedNote: 'Профиль обновлен.',
+      errFullName: 'Введите имя и фамилию полностью (минимум 3 символа).',
+      errUniversity: 'Пожалуйста, выберите университет.',
+      errStudentId: 'Студенческий ID должен содержать минимум 4 символа.',
+      accountSummary: 'Сводка аккаунта',
+      emailLabel: 'Эл. почта',
+      planLabel: 'Тариф',
+      statusLabel: 'Статус',
+      memberSinceLabel: 'Дата регистрации',
+      totalSpentLabel: 'Потрачено',
+      totalEarnedLabel: 'Заработано',
+      statsBookings: 'Бронирования',
+      statsCompleted: 'Завершено',
+      statsGroups: 'Группы',
+      statsSavedTutors: 'Сохраненные',
+      recentBookingsTitle: 'Последние бронирования',
+      recentBookingsEmpty: 'У вас пока нет бронирований.',
+      viewAllBookings: 'Показать все',
+      myGroupsTitle: 'Мои группы',
+      myGroupsEmpty: 'Вы еще не присоединились ни к одной группе.',
+      browseGroups: 'Смотреть группы',
+      savedTutorsTitle: 'Сохраненные напарники',
+      savedTutorsEmpty: 'Вы еще не сохранили ни одного профиля.',
+      browseTutors: 'Найти напарника',
+      openAdminPanel: 'Админ-панель',
     },
     errors: {
       title: 'Произошла ошибка',

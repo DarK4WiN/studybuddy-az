@@ -11,6 +11,7 @@ interface BookingsDrawerProps {
   bookings: Booking[];
   onUpdateStatus: (bookingId: string, status: BookingStatus) => void;
   onOpenProfile: (tutorId: string) => void;
+  onOpenAccountProfile?: () => void;
   onLogout: () => void;
   onOpenAuth: () => void;
 }
@@ -22,6 +23,7 @@ export function BookingsDrawer({
   bookings,
   onUpdateStatus,
   onOpenProfile,
+  onOpenAccountProfile,
   onLogout,
   onOpenAuth,
 }: BookingsDrawerProps) {
@@ -48,9 +50,22 @@ export function BookingsDrawer({
           <div>
             <h2 className="text-lg font-bold text-slate-900">{t.bookingsDrawer.title}</h2>
             {currentUser && (
-              <p className="text-xs text-slate-500 mt-0.5">
-                {currentUser.fullName} · {currentUser.studentId || currentUser.university}
-              </p>
+              onOpenAccountProfile ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenAccountProfile();
+                  }}
+                  className="text-xs text-[#0B63F6] hover:underline mt-0.5 cursor-pointer"
+                >
+                  {currentUser.fullName} · {currentUser.studentId || currentUser.university}
+                </button>
+              ) : (
+                <p className="text-xs text-slate-500 mt-0.5">
+                  {currentUser.fullName} · {currentUser.studentId || currentUser.university}
+                </p>
+              )
             )}
           </div>
           <button
