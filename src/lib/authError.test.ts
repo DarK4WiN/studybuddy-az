@@ -34,6 +34,7 @@ test('formatAuthError maps known Firebase Auth codes and appends unknown codes',
   assert.equal(formatAuthError({ code: 'auth/operation-not-allowed' }, msgs, 'example.com'), 'DISABLED');
   assert.equal(formatAuthError({ code: 'auth/network-request-failed' }, msgs, 'example.com'), 'NET');
   assert.equal(formatAuthError({ code: 'auth/internal-error' }, msgs, 'example.com'), 'GENERIC (auth/internal-error)');
+  assert.equal(formatAuthError(new Error('Missing initial state'), msgs, 'example.com'), 'GENERIC (Missing initial state)');
 });
 
 test('isCrossOriginAuthDomain treats missing window safely as cross-origin', () => {

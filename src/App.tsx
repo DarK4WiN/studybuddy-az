@@ -154,19 +154,29 @@ export default function App() {
 
   // Handle errors or silently dropped sessions from Google redirect sign-in
   useEffect(() => {
+    let wasPending = false;
+    try {
+      wasPending = sessionStorage.getItem(REDIRECT_PENDING_KEY) === '1';
+    } catch {
+      // Ignore storage errors
+    }
+    if (!wasPending && isCrossOriginAuthDomain(FIREBASE_AUTH_DOMAIN)) {
+      return;
+    }
+
     void (async () => {
       try {
         const result = await getRedirectResult(auth);
         await auth.authStateReady();
-        let wasPending = false;
-        try {
-          wasPending = sessionStorage.getItem(REDIRECT_PENDING_KEY) === '1';
-          if (wasPending) sessionStorage.removeItem(REDIRECT_PENDING_KEY);
-        } catch {
-          // Ignore storage errors
-        }
-        if (wasPending && !result?.user && !auth.currentUser) {
-          setToast(t.errors.redirectFailed);
+        if (wasPending) {
+          try {
+            sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+          } catch {
+            // Ignore storage errors
+          }
+          if (!result?.user && !auth.currentUser) {
+            setToast(t.errors.redirectFailed);
+          }
         }
       } catch (err) {
         try {
@@ -207,6 +217,7 @@ export default function App() {
             role: isAdmin ? 'admin' : profile.role === 'admin' ? 'student' : profile.role,
           };
           setPendingGoogle(null);
+          setAuthOpen(false);
           setCurrentUser(resolved);
           setState((prev) => ({ ...prev, currentUserId: resolved.id }));
           try {
@@ -236,6 +247,7 @@ export default function App() {
             totalEarned: 0,
           };
           setPendingGoogle(null);
+          setAuthOpen(false);
           setCurrentUser(adminUser);
           setState((prev) => ({ ...prev, currentUserId: adminUser.id }));
           try {

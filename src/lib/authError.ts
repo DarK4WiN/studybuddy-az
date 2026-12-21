@@ -36,7 +36,15 @@ export function formatAuthError(
   hostname: string
 ): string {
   const code = extractFirebaseErrorCode(err);
-  if (!code) return messages.googleSignInError;
+  if (!code) {
+    if (err instanceof Error && err.message) {
+      const cleaned = err.message.replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (cleaned) {
+        return `${messages.googleSignInError} (${cleaned})`;
+      }
+    }
+    return messages.googleSignInError;
+  }
 
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
     return messages.popupClosed;

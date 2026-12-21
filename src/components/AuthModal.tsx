@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ExternalLink, Loader2, LogOut, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Check, Copy, ExternalLink, Loader2, LogOut, ShieldCheck, X } from 'lucide-react';
 import { signInWithPopup, signOut } from 'firebase/auth';
 import { UNIVERSITIES } from '../data/seed';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -35,8 +35,10 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
   const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [copiedError, setCopiedError] = useState(false);
   const [isPopupBlocked, setIsPopupBlocked] = useState(false);
   const [pendingGoogle, setPendingGoogle] = useState<PendingGoogleProfile | null>(initialPendingGoogle);
+  const hadInitialPendingRef = useRef(Boolean(initialPendingGoogle));
 
   const [fullName, setFullName] = useState('');
   const [university, setUniversity] = useState('');
@@ -46,14 +48,19 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
 
   useEffect(() => {
     if (initialPendingGoogle) {
+      hadInitialPendingRef.current = true;
       setPendingGoogle(initialPendingGoogle);
       setFullName((prev) => prev || initialPendingGoogle.displayName || '');
+    } else if (hadInitialPendingRef.current) {
+      hadInitialPendingRef.current = false;
+      setPendingGoogle(null);
     }
   }, [initialPendingGoogle]);
 
   useEffect(() => {
     if (!open) {
       setError('');
+      setCopiedError(false);
       setIsPopupBlocked(false);
       setFieldErrors({});
     }
@@ -69,10 +76,15 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
       const cred = await signInWithPopup(auth, googleProvider);
       const fbUser = cred.user;
       const email = fbUser.email || '';
-      const existing = await fetchUserProfile(fbUser.uid);
+      const isAdmin = await checkIsAdminInFirestore(fbUser.uid, fbUser.email, fbUser.emailVerified);
+      let existing: UserAccount | null = null;
+      try {
+        existing = await fetchUserProfile(fbUser.uid);
+      } catch (profileErr) {
+        console.error('Profile fetch warning during sign-in:', profileErr);
+      }
 
       if (existing) {
-        const isAdmin = await checkIsAdminInFirestore(fbUser.uid, fbUser.email, fbUser.emailVerified);
         if (existing.status === 'suspended' && !isAdmin) {
           await signOut(auth);
           setError(t.auth.errSuspended);
@@ -81,6 +93,25 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
         onAuthComplete({
           ...existing,
           role: isAdmin ? 'admin' : existing.role === 'admin' ? 'student' : existing.role,
+        });
+        setPendingGoogle(null);
+        onClose();
+        return;
+      }
+
+      if (isAdmin) {
+        onAuthComplete({
+          id: fbUser.uid,
+          fullName: fbUser.displayName || 'Administrator',
+          email,
+          university: 'StudyBuddy (Bakı)',
+          role: 'admin',
+          plan: 'pilot',
+          verified: fbUser.emailVerified,
+          status: 'active',
+          createdAt: new Date().toISOString().slice(0, 10),
+          totalSpent: 0,
+          totalEarned: 0,
         });
         setPendingGoogle(null);
         onClose();
@@ -255,8 +286,23 @@ export function AuthModal({ open, onClose, initialPendingGoogle = null, onAuthCo
 
               {error && (
                 <div role="alert" className="text-xs text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2.5 rounded-lg space-y-2">
-                  <p>{error}</p>
-                  {isPopupBlocked && !isEmbeddedIframe() && (
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="break-words">{error}</p>
+                    <button
+                      type="button"
+                      aria-label={copiedError ? 'Copied' : 'Copy error'}
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(error).then(() => {
+                          setCopiedError(true);
+                          window.setTimeout(() => setCopiedError(false), 2000);
+                        });
+                      }}
+                      className="p-1 rounded hover:bg-rose-100 text-rose-700 shrink-0 cursor-pointer"
+                    >
+                      {copiedError ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                  {isPopupBlocked && !isEmbeddedIframe() && !isCrossOriginAuthDomain(FIREBASE_AUTH_DOMAIN) && (
                     <button
                       type="button"
                       disabled={loading}
