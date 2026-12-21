@@ -209,7 +209,7 @@ export async function createUserProfileInFirestore(input: {
   const payload: Record<string, unknown> = {
     id: input.uid,
     fullName: input.fullName.trim().slice(0, 120),
-    email: input.email.trim().toLowerCase().slice(0, 160),
+    email: input.email.trim().slice(0, 160),
     university: input.university.trim().slice(0, 120),
     role: input.role,
     plan: 'pilot',

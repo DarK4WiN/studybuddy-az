@@ -259,7 +259,9 @@ export default function App() {
             displayName: fbUser.displayName || '',
             emailVerified: fbUser.emailVerified,
           });
-          setAuthOpen(true);
+          if (window.location.pathname !== '/admin') {
+            setAuthOpen(true);
+          }
         }
       } catch (err) {
         console.error('Auth state sync error:', err);
