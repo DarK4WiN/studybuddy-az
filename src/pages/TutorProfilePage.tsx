@@ -27,7 +27,7 @@ interface TutorProfilePageProps {
     slot: WeeklySlot;
     subject: string;
     hours: number;
-    format: 'online' | 'campus';
+    format: 'online';
     note: string;
   }) => void;
   onStartChat: (tutorId: string) => void;
@@ -72,9 +72,6 @@ export function TutorProfilePage({
   const [selectedSlotId, setSelectedSlotId] = useState<string>(firstFree?.id || '');
   const [selectedSubject, setSelectedSubject] = useState(tutor.subjects[0] || '');
   const [hours, setHours] = useState<number>(1);
-  const [sessionFormat, setSessionFormat] = useState<'online' | 'campus'>(
-    tutor.format === 'campus' ? 'campus' : 'online'
-  );
   const [note, setNote] = useState('');
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
 
@@ -104,7 +101,7 @@ export function TutorProfilePage({
       slot: selectedSlot,
       subject: selectedSubject,
       hours,
-      format: sessionFormat,
+      format: 'online',
       note: note.trim(),
     });
     setBookingConfirmed(true);
@@ -378,25 +375,8 @@ export function TutorProfilePage({
 
             <div>
               <p className="text-xs font-semibold text-slate-700 mb-1.5">{t.tutorProfile.formatLabel}</p>
-              <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
-                <button
-                  type="button"
-                  onClick={() => setSessionFormat('online')}
-                  className={`py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-                    sessionFormat === 'online' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
-                  }`}
-                >
-                  {t.tutorProfile.online}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSessionFormat('campus')}
-                  className={`py-1.5 text-xs font-semibold rounded-md cursor-pointer ${
-                    sessionFormat === 'campus' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
-                  }`}
-                >
-                  {t.tutorProfile.campus}
-                </button>
+              <div className="px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-900">
+                {t.tutorProfile.online}
               </div>
             </div>
 

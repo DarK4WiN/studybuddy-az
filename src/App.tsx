@@ -505,7 +505,7 @@ export default function App() {
     slot: WeeklySlot;
     subject: string;
     hours: number;
-    format: 'online' | 'campus';
+    format: 'online';
     note: string;
   }) => {
     if (!currentUser) {
@@ -532,7 +532,7 @@ export default function App() {
       slotDay: input.slot.dayFull,
       slotTime: input.slot.time,
       hours: input.hours,
-      format: input.format,
+      format: 'online',
       note: input.note,
       grossAmount: pricing.grossAmount,
       commissionRate: pricing.commissionRate,

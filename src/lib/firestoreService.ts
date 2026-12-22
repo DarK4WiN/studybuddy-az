@@ -90,7 +90,7 @@ export async function fetchPublicCatalog(): Promise<{
         bio: String(data.bio || ''),
         hourlyRate: Number(data.hourlyRate || 0),
         isMutualFree: Boolean(data.isMutualFree),
-        format: data.format || 'hybrid',
+        format: 'online',
         locationNote: String(data.locationNote || ''),
         responseTime: String(data.responseTime || '~20 dəq'),
         verified: Boolean(data.verified),

@@ -107,7 +107,7 @@ export function BookingsDrawer({
 
                   <div className="flex items-center justify-between text-xs text-slate-500 tabular-nums">
                     <span>
-                      {booking.format === 'online' ? t.common.online : t.common.campus} ·{' '}
+                      {t.common.online} ·{' '}
                       {t.bookingsDrawer.hoursUnit(booking.hours)} ·{' '}
                       {t.bookingsDrawer.planFeeLabel(booking.planApplied, ratePct)}
                     </span>
