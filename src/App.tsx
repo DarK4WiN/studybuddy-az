@@ -15,7 +15,7 @@ import { AuthModal, type PendingGoogleProfile } from './components/AuthModal';
 import { BookingsDrawer } from './components/BookingsDrawer';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
-import { createSeedState } from './data/seed';
+import { createEmptyState, createSeedState } from './data/seed';
 import { useLanguage } from './i18n/LanguageContext';
 import { TRANSLATIONS, translateDayFull } from './i18n/translations';
 import {
@@ -106,17 +106,14 @@ function parseLocation(): { route: RoutePath; tutorId: string | null } {
   return { route: '/', tutorId: null };
 }
 
-function buildInitialShowcaseState(): AppState {
-  const seed = createSeedState();
-  return {
-    ...seed,
-    currentUserId: null,
-  };
+function buildInitialState(): AppState {
+  return createEmptyState();
 }
 
 export default function App() {
   const { language, setLanguage, t } = useLanguage();
-  const [state, setState] = useState<AppState>(() => buildInitialShowcaseState());
+  const [state, setState] = useState<AppState>(() => buildInitialState());
+  const [demoPreviewActive, setDemoPreviewActive] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [firestoreTutorIds, setFirestoreTutorIds] = useState<Set<string>>(new Set());
@@ -136,21 +133,17 @@ export default function App() {
     void (async () => {
       try {
         const catalog = await fetchPublicCatalog();
-        if (catalog.tutors.length > 0) {
-          setFirestoreTutorIds(new Set(catalog.tutors.map((t) => t.id)));
-        }
-        if (catalog.groups.length > 0) {
-          setFirestoreGroupIds(new Set(catalog.groups.map((g) => g.id)));
-        }
+        setFirestoreTutorIds(new Set(catalog.tutors.map((t) => t.id)));
+        setFirestoreGroupIds(new Set(catalog.groups.map((g) => g.id)));
         setState((prev) => ({
           ...prev,
-          tutors: catalog.tutors.length > 0 ? catalog.tutors : prev.tutors,
-          reviews: catalog.reviews.length > 0 ? catalog.reviews : prev.reviews,
-          groups: catalog.groups.length > 0 ? catalog.groups : prev.groups,
+          tutors: catalog.tutors,
+          reviews: catalog.reviews,
+          groups: catalog.groups,
           commission: catalog.commission ?? prev.commission,
         }));
       } catch {
-        // Keep read-only showcase catalog if database is empty or offline
+        // Keep clean empty state if database is empty or offline
       }
     })();
   }, []);
@@ -317,7 +310,7 @@ export default function App() {
   const unreadMessages = state.conversations.reduce(
     (sum, c) =>
       sum +
-      c.messages.filter((m) => !m.read && m.senderId !== (currentUser?.id || 'u-demo-student')).length,
+      c.messages.filter((m) => !m.read && (!currentUser || m.senderId !== currentUser.id)).length,
     0
   );
 
@@ -874,23 +867,121 @@ export default function App() {
       setFirestoreGroupIds(new Set(refreshed.groups.map((g) => g.id)));
       setState((prev) => ({
         ...prev,
-        tutors: refreshed.tutors.length > 0 ? refreshed.tutors : prev.tutors,
-        groups: refreshed.groups.length > 0 ? refreshed.groups : prev.groups,
+        tutors: refreshed.tutors,
+        reviews: refreshed.reviews,
+        groups: refreshed.groups,
         commission: refreshed.commission ?? prev.commission,
       }));
       setToast(t.toasts.catalogSeeded(count));
     });
   };
 
-  const handleResetDemoData = () => {
+  const handleRemoveSeedCatalog = () => {
+    if (!auth.currentUser || currentUser?.role !== 'admin') return;
+    const seed = createSeedState();
+    const tutorIds = seed.tutors.map((t) => t.id);
+    const groupIds = seed.groups.map((g) => g.id);
     void (async () => {
-      const catalog = await fetchPublicCatalog();
+      let deleted = 0;
+      for (const id of tutorIds) {
+        if (firestoreTutorIds.has(id)) {
+          await deleteDocByAdmin('tutors', id).catch(() => {});
+          deleted += 1;
+        }
+      }
+      for (const id of groupIds) {
+        if (firestoreGroupIds.has(id)) {
+          await deleteDocByAdmin('groups', id).catch(() => {});
+          deleted += 1;
+        }
+      }
+      const refreshed = await fetchPublicCatalog();
+      setFirestoreTutorIds(new Set(refreshed.tutors.map((t) => t.id)));
+      setFirestoreGroupIds(new Set(refreshed.groups.map((g) => g.id)));
       setState((prev) => ({
         ...prev,
-        tutors: catalog.tutors.length > 0 ? catalog.tutors : createSeedState().tutors,
-        groups: catalog.groups.length > 0 ? catalog.groups : createSeedState().groups,
+        tutors: refreshed.tutors,
+        reviews: refreshed.reviews,
+        groups: refreshed.groups,
+        commission: refreshed.commission ?? prev.commission,
+      }));
+      setToast(t.toasts.seedRemoved(deleted));
+    })();
+  };
+
+  const handleToggleDemoPreview = () => {
+    if (demoPreviewActive) {
+      setDemoPreviewActive(false);
+      void (async () => {
+        const empty = createEmptyState();
+        let next = { ...empty, currentUserId: currentUser?.id ?? null };
+        try {
+          const catalog = await fetchPublicCatalog();
+          setFirestoreTutorIds(new Set(catalog.tutors.map((t) => t.id)));
+          setFirestoreGroupIds(new Set(catalog.groups.map((g) => g.id)));
+          next = {
+            ...next,
+            tutors: catalog.tutors,
+            reviews: catalog.reviews,
+            groups: catalog.groups,
+            commission: catalog.commission ?? next.commission,
+          };
+          if (currentUser) {
+            const isAdmin = currentUser.role === 'admin';
+            const scoped = await fetchScopedCollections(currentUser.id, isAdmin);
+            next = {
+              ...next,
+              users: isAdmin ? scoped.users : [currentUser],
+              bookings: scoped.bookings,
+              payments: scoped.payments,
+              waitlist: isAdmin ? scoped.waitlist : [],
+            };
+          }
+        } catch {
+          // Keep clean empty state
+        }
+        setState(next);
+        setToast(t.toasts.demoCleared);
+      })();
+    } else {
+      const seed = createSeedState();
+      setDemoPreviewActive(true);
+      setState({
+        ...seed,
+        currentUserId: currentUser?.id ?? null,
+      });
+      setToast(t.toasts.demoRestored);
+    }
+  };
+
+  const handleResetDemoData = () => {
+    setDemoPreviewActive(false);
+    void (async () => {
+      const catalog = await fetchPublicCatalog();
+      setFirestoreTutorIds(new Set(catalog.tutors.map((t) => t.id)));
+      setFirestoreGroupIds(new Set(catalog.groups.map((g) => g.id)));
+      setState((prev) => ({
+        ...prev,
+        tutors: catalog.tutors,
+        reviews: catalog.reviews,
+        groups: catalog.groups,
         commission: catalog.commission ?? prev.commission,
       }));
+      if (currentUser) {
+        try {
+          const isAdmin = currentUser.role === 'admin';
+          const scoped = await fetchScopedCollections(currentUser.id, isAdmin);
+          setState((prev) => ({
+            ...prev,
+            users: isAdmin ? scoped.users : [currentUser],
+            bookings: scoped.bookings,
+            payments: scoped.payments,
+            waitlist: isAdmin ? scoped.waitlist : [],
+          }));
+        } catch {
+          // Ignore scoped refresh warning
+        }
+      }
       setToast(t.toasts.catalogRefreshed);
     })();
   };
@@ -1015,6 +1106,9 @@ export default function App() {
               onUpdateCommission={handleUpdateCommission}
               onResetDemoData={handleResetDemoData}
               onSeedCatalog={handleSeedCatalog}
+              onRemoveSeedCatalog={handleRemoveSeedCatalog}
+              demoPreviewActive={demoPreviewActive}
+              onToggleDemoPreview={handleToggleDemoPreview}
               onLogout={() => void handleLogout()}
             />
           ) : (

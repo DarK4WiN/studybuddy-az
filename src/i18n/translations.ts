@@ -95,6 +95,9 @@ export interface Translations {
     catalogRefreshed: string;
     profileSaved: string;
     profileSaveError: string;
+    demoRestored: string;
+    demoCleared: string;
+    seedRemoved: (count: number) => string;
   };
   profile: {
     title: string;
@@ -495,6 +498,10 @@ export interface Translations {
     usersCsv: string;
     paymentsCsv: string;
     seedCatalog: string;
+    removeSeedCatalog: string;
+    showDemoData: string;
+    hideDemoData: string;
+    demoBannerText: string;
     refreshLocal: string;
     logout: string;
     overviewTitle: string;
@@ -572,9 +579,9 @@ export interface Translations {
 export const TRANSLATIONS: Record<Language, Translations> = {
   az: {
     meta: {
-      title: 'StudyBuddy — Bakı tələbələri üçün dərs tərəfdaşı platforması',
+      title: 'StudyBuddy — Azərbaycan tələbələri üçün dərs tərəfdaşı platforması',
       description:
-        'Bakı universitetlərinin tələbələri üçün tələbədən-tələbəyə öyrənmə, həftəlik cədvəl seçimi, imtahan qrupları və canlı mesajlaşma platforması.',
+        'Azərbaycan universitetlərinin tələbələri üçün tələbədən-tələbəyə öyrənmə, həftəlik cədvəl seçimi, imtahan qrupları və canlı mesajlaşma platforması.',
       langName: 'Azərbaycan',
       langSwitchedToast: 'Dil: Azərbaycan',
     },
@@ -666,6 +673,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       catalogRefreshed: 'Məlumatlar Firestore bazasından yeniləndi',
       profileSaved: 'Profil məlumatları yadda saxlanıldı',
       profileSaveError: 'Profil yenilənərkən xəta baş verdi. Yenidən cəhd edin.',
+      demoRestored: 'Demo məlumatları müvəqqəti bərpa edildi',
+      demoCleared: 'Demo məlumatları gizlədildi — real məlumatlar göstərilir',
+      seedRemoved: (count) => `${count} demo sənəd bazadan silindi`,
     },
     profile: {
       title: 'Profilim',
@@ -734,7 +744,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         ') və ya Google hesabınızla birbaşa daxil olun. Qeydiyyatınız real verilənlər bazasında saxlanılır.',
       googleBtn: 'Google ilə daxil ol',
       verificationNote:
-        'Bütün Bakı universitetlərinin tələbələri ilk giriş zamanı öz universitetini seçir; tələbə bileti / ID istəyə bağlıdır.',
+        'Azərbaycandakı bütün universitetlərin tələbələri ilk giriş zamanı öz universitetini seçir; tələbə bileti / ID istəyə bağlıdır.',
       accountLabel: 'Giriş hesabı:',
       fullNameLabel: 'Ad və soyad *',
       fullNamePlaceholder: 'Məs: Kamran Əliyev',
@@ -773,7 +783,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     home: {
       heroImageAlt: 'Bakı universitet kitabxanası',
-      heroEyebrow: 'Bakı universitetləri üçün tələbədən-tələbəyə öyrənmə',
+      heroEyebrow: 'Azərbaycan universitetləri üçün tələbədən-tələbəyə öyrənmə',
       heroTitle: 'Çətin fənləri tək oxuma. Öz dərs tərəfdaşını tap.',
       heroSubtitle:
         'Eyni universitetdə, həmin fənni yüksək qiymətlə keçmiş tələbələrlə həftəlik cədvəl üzrə 1 dəqiqəyə uyğunlaş. Canlı mesajlaş, sərfəli qiymətlə və ya pulsuz qarşılıqlı dəstəklə öyrən.',
@@ -790,7 +800,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       metrics: [
         { value: '200K+', label: 'Azərbaycan tələbə bazarı' },
         { value: '6–10 AZN', label: 'Orta 1 saatlıq fərdi dərs' },
-        { value: '8', label: 'Bakı pilot universiteti' },
+        { value: '45+', label: 'Azərbaycan universiteti' },
         { value: '4.9 ★', label: 'Təsdiqlənmiş sessiya reytinqi' },
       ],
       howEyebrow: 'Necə işləyir',
@@ -1085,14 +1095,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           categoryKey: 'pricing',
           question: 'Komissiya siyasəti necədir? Pilot, Standart və Premium fərqləri nələrdir?',
           answer:
-            'Pilot mərhələsində ilk 500 tələbə üçün ödənişli və qarşılıqlı dəstək dərslərində 0% komissiya tətbiq olunur. Standart planda aylıq abunə 0 AZN, ödənişli dərslərdə 10%, qarşılıqlı dəstək sessiyalarında isə 5% komissiya tutulur. Premium planda (10 AZN/ay) xidmət haqqı 5%-ə enir, axtarışda prioritet və limitsiz imtahan qrupu yaratmaq imkanı verilir.',
+            'Pilot mərhələsində ilk 200 tələbə üçün ödənişli və qarşılıqlı dəstək dərslərində 0% komissiya tətbiq olunur. Standart planda aylıq abunə 0 AZN, ödənişli dərslərdə 10%, qarşılıqlı dəstək sessiyalarında isə 5% komissiya tutulur. Premium planda (10 AZN/ay) xidmət haqqı 5%-ə enir, axtarışda prioritet və limitsiz imtahan qrupu yaratmaq imkanı verilir.',
         },
         {
           id: 'f4',
           categoryKey: 'safety',
           question: 'Qeydiyyat üçün hansı məlumatlar tələb olunur?',
           answer:
-            'Bütün Bakı universitetlərinin tələbələri Google hesabı və ya rəsmi universitet e-poçtu (.edu.az, @ufaz.az, @khazar.org) ilə daxil ola bilər. İlk giriş zamanı universitetinizi seçirsiniz; tələbə bileti / ID əlavə etmək istəyə bağlıdır.',
+            'Azərbaycandakı bütün universitetlərin tələbələri Google hesabı və ya rəsmi universitet e-poçtu (.edu.az, @ufaz.az, @khazar.org) ilə daxil ola bilər. İlk giriş zamanı universitetinizi seçirsiniz; tələbə bileti / ID əlavə etmək istəyə bağlıdır.',
         },
         {
           id: 'f5',
@@ -1113,13 +1123,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     info: {
       about: {
         eyebrow: 'StudyBuddy haqqında',
-        title: 'Bakı tələbələri tərəfindən, Bakı tələbələri üçün.',
+        title: 'Azərbaycan tələbələri tərəfindən, Azərbaycan tələbələri üçün.',
         missionTitle: 'Missiyamız',
         missionBody:
           'StudyBuddy Azərbaycan universitetlərində təhsil alan təsdiqlənmiş tələbələri birləşdirir ki, heç kim çətin fənləri tək oxumasın. Bahalı fərdi müəllimlər əvəzinə tələbələr eyni fənni yüksək qiymətlə keçmiş yoldaşlarından 6–10 AZN-ə canlı dərs alır və ya qarşılıqlı dəstəklə bilik mübadiləsi aparırlar.',
         unisTitle: 'Əhatə olunan universitetlər',
         unisBody:
-          'ADA Universiteti, BDU, UNEC, ADNSU, Xəzər Universiteti, BANM, AzTU və UFAZ tələbələri platformada birləşir.',
+          'BDU, ADA, UNEC, ADNSU, Xəzər, BANM, AzTU, UFAZ, ATU, AzMİU, BMU, ADPU, ADU, Qarabağ Universiteti, SDU, GDU, NDU, LDU, MDU daxil olmaqla Azərbaycandakı 45+ dövlət və özəl ali təhsil müəssisəsinin tələbələri platformada birləşir.',
         trustTitle: 'Etibar və akademik dürüstlük',
         trustBody:
           'Üzvlər rəsmi universitet e-poçtu (.edu.az, @khazar.org, @ufaz.az) və tələbə ID yoxlaması ilə təsdiqlənir. Platforma yalnız canlı izah və imtahan hazırlığı üçündür — köçürmə və ya başqasının əvəzinə imtahan vermək qəti qadağandır.',
@@ -1171,8 +1181,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       usersCsv: 'İstifadəçilər CSV',
       paymentsCsv: 'Ödənişlər CSV',
-      seedCatalog: 'Başlanğıc kataloqu bazaya yaz',
-      refreshLocal: 'Yerli görünüşü yenilə',
+      seedCatalog: 'Demo kataloqu bazaya yaz',
+      removeSeedCatalog: 'Demo kataloqu bazadan sil',
+      showDemoData: 'Demo məlumatları bərpa et',
+      hideDemoData: 'Real məlumatlara qayıt',
+      demoBannerText: 'Demo rejimi aktivdir: ekranda müvəqqəti nümunə istifadəçilər göstərilir. Real istifadəçilər yalnız bazadakı real məlumatları görür.',
+      refreshLocal: 'Real məlumatları yenilə',
       logout: 'Admin çıxışı',
       overviewTitle: 'Ümumi baxış',
       overviewSubtitle: 'İstifadəçilər, ödəniş dövriyyəsi, komissiya gəliri və universitet paylanmasının canlı statistikası.',
@@ -1247,9 +1261,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
   },
   en: {
     meta: {
-      title: 'StudyBuddy — Peer-to-peer tutoring for Baku university students',
+      title: 'StudyBuddy — Peer-to-peer tutoring for students in Azerbaijan',
       description:
-        'Peer-to-peer learning, weekly slot booking, exam prep groups, and live chat for university students across Baku.',
+        'Peer-to-peer learning, weekly slot booking, exam prep groups, and live chat for university students across Azerbaijan.',
       langName: 'English',
       langSwitchedToast: 'Language: English',
     },
@@ -1341,6 +1355,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       catalogRefreshed: 'Data refreshed from Firestore',
       profileSaved: 'Profile details saved',
       profileSaveError: 'Could not update your profile. Please try again.',
+      demoRestored: 'Demo data temporarily restored',
+      demoCleared: 'Demo data hidden — showing live data',
+      seedRemoved: (count) => `${count} demo documents removed from Firestore`,
     },
     profile: {
       title: 'My profile',
@@ -1408,7 +1425,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       introSuffix: ') or Google account. Your profile is securely stored in our live database.',
       googleBtn: 'Continue with Google',
       verificationNote:
-        'Students from all Baku universities select their university on first sign-in; adding a student ID is optional.',
+        'Students from all universities across Azerbaijan select their university on first sign-in; adding a student ID is optional.',
       accountLabel: 'Signed in as:',
       fullNameLabel: 'Full name *',
       fullNamePlaceholder: 'e.g. Kamran Aliyev',
@@ -1447,7 +1464,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     home: {
       heroImageAlt: 'Baku university library',
-      heroEyebrow: 'Peer-to-peer learning for Baku universities',
+      heroEyebrow: 'Peer-to-peer learning for Azerbaijan universities',
       heroTitle: 'Don’t study hard courses alone. Find your study buddy.',
       heroSubtitle:
         'Match in one minute with peers at your university who aced the exact same course. Chat live, book a weekly slot, and learn affordably or via mutual support.',
@@ -1464,7 +1481,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       metrics: [
         { value: '200K+', label: 'University students in Azerbaijan' },
         { value: '6–10 AZN', label: 'Average 1-hour private session' },
-        { value: '8', label: 'Pilot universities in Baku' },
+        { value: '45+', label: 'Universities across Azerbaijan' },
         { value: '4.9 ★', label: 'Verified session rating' },
       ],
       howEyebrow: 'How it works',
@@ -1755,14 +1772,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           categoryKey: 'pricing',
           question: 'What is the commission policy for Pilot, Standard, and Premium?',
           answer:
-            'During Pilot, the first 500 students pay 0% commission on both paid and mutual support sessions. Standard is 0 AZN/month with a 10% fee on paid lessons and 5% on mutual support. Premium (10 AZN/month) lowers the paid fee to 5% and unlocks priority search and unlimited exam groups.',
+            'During Pilot, the first 200 students pay 0% commission on both paid and mutual support sessions. Standard is 0 AZN/month with a 10% fee on paid lessons and 5% on mutual support. Premium (10 AZN/month) lowers the paid fee to 5% and unlocks priority search and unlimited exam groups.',
         },
         {
           id: 'f4',
           categoryKey: 'safety',
           question: 'What is required to sign up?',
           answer:
-            'Students from any Baku university can sign in via Google or their university email (.edu.az, @ufaz.az, @khazar.org). First-time sign-ins require selecting your university; entering a student ID is optional.',
+            'Students from any university in Azerbaijan can sign in via Google or their university email (.edu.az, @ufaz.az, @khazar.org). First-time sign-ins require selecting your university; entering a student ID is optional.',
         },
         {
           id: 'f5',
@@ -1783,12 +1800,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     info: {
       about: {
         eyebrow: 'About StudyBuddy',
-        title: 'Built by Baku students, for Baku students.',
+        title: 'Built by students in Azerbaijan, for students in Azerbaijan.',
         missionTitle: 'Our mission',
         missionBody:
-          'StudyBuddy connects verified students across Baku universities so nobody has to tackle difficult courses alone. Instead of costly private tutors, students learn live from peers who recently aced the same course for 6–10 AZN/hr or through mutual support.',
+          'StudyBuddy connects verified students across universities in Azerbaijan so nobody has to tackle difficult courses alone. Instead of costly private tutors, students learn live from peers who recently aced the same course for 6–10 AZN/hr or through mutual support.',
         unisTitle: 'Universities covered',
-        unisBody: 'Students from ADA University, BSU, UNEC, ADNSU, Khazar University, BHOS, AzTU, and UFAZ connect on StudyBuddy.',
+        unisBody:
+          'Students from 45+ public and private universities across Azerbaijan — including BSU, ADA, UNEC, ADNSU, Khazar, BHOS, AzTU, UFAZ, AMU, BMU, AzMIU, Karabakh University, SSU, GSU, NSU, LSU, and MSU — connect on StudyBuddy.',
         trustTitle: 'Trust & academic integrity',
         trustBody:
           'Members verify via official university email (.edu.az, @khazar.org, @ufaz.az) and student ID. The platform is strictly for live explanations and exam prep — cheating or impersonation is strictly prohibited.',
@@ -1840,8 +1858,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       usersCsv: 'Users CSV',
       paymentsCsv: 'Payments CSV',
-      seedCatalog: 'Seed initial catalog',
-      refreshLocal: 'Refresh local view',
+      seedCatalog: 'Seed demo catalog to DB',
+      removeSeedCatalog: 'Remove demo catalog from DB',
+      showDemoData: 'Restore demo data',
+      hideDemoData: 'Return to live data',
+      demoBannerText: 'Demo preview is active: temporary sample users are shown here. Real visitors only see live database records.',
+      refreshLocal: 'Refresh live data',
       logout: 'Admin sign out',
       overviewTitle: 'Overview',
       overviewSubtitle: 'Live metrics for users, gross volume, commission revenue, and university distribution.',
@@ -1916,9 +1938,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
   },
   ru: {
     meta: {
-      title: 'StudyBuddy — Платформа для совместной учебы студентов Баку',
+      title: 'StudyBuddy — Платформа для совместной учебы студентов Азербайджана',
       description:
-        'Обучение студент-студенту, бронирование слотов по расписанию, группы подготовки к экзаменам и живой чат для вузов Баку.',
+        'Обучение студент-студенту, бронирование слотов по расписанию, группы подготовки к экзаменам и живой чат для вузов Азербайджана.',
       langName: 'Русский',
       langSwitchedToast: 'Язык: Русский',
     },
@@ -2010,6 +2032,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       catalogRefreshed: 'Данные обновлены из Firestore',
       profileSaved: 'Данные профиля сохранены',
       profileSaveError: 'Не удалось обновить профиль. Попробуйте снова.',
+      demoRestored: 'Демо-данные временно восстановлены',
+      demoCleared: 'Демо-данные скрыты — отображаются реальные данные',
+      seedRemoved: (count) => `Из Firestore удалено демо-документов: ${count}`,
     },
     profile: {
       title: 'Мой профиль',
@@ -2077,7 +2102,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       introSuffix: ') или аккаунтом Google. Данные надежно сохраняются в реальной базе.',
       googleBtn: 'Войти через Google',
       verificationNote:
-        'Студенты всех вузов Баку выбирают свой университет при первом входе; студенческий ID указывается по желанию.',
+        'Студенты всех вузов Азербайджана выбирают свой университет при первом входе; студенческий ID указывается по желанию.',
       accountLabel: 'Аккаунт входа:',
       fullNameLabel: 'Имя и фамилия *',
       fullNamePlaceholder: 'Напр.: Камран Алиев',
@@ -2116,7 +2141,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     home: {
       heroImageAlt: 'Библиотека университета в Баку',
-      heroEyebrow: 'Взаимообучение студентов в университетах Баку',
+      heroEyebrow: 'Взаимообучение студентов в университетах Азербайджана',
       heroTitle: 'Не учите сложные предметы одни. Найдите напарника.',
       heroSubtitle:
         'Подберите студента своего вуза, который отлично сдал нужный предмет, всего за минуту. Живой чат, удобное расписание, доступные цены или взаимопомощь.',
@@ -2133,7 +2158,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       metrics: [
         { value: '200K+', label: 'Студентов в Азербайджане' },
         { value: '6–10 AZN', label: 'Средний час индивидуального урока' },
-        { value: '8', label: 'Пилотных вузов Баку' },
+        { value: '45+', label: 'Университетов Азербайджана' },
         { value: '4.9 ★', label: 'Рейтинг подтвержденных занятий' },
       ],
       howEyebrow: 'Как это работает',
@@ -2424,14 +2449,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           categoryKey: 'pricing',
           question: 'Какая комиссия действует на тарифах Пилот, Стандарт и Премиум?',
           answer:
-            'На этапе Пилот для первых 500 студентов комиссия составляет 0%. На тарифе Стандарт (0 AZN/мес) комиссия на платные уроки — 10%, на взаимопомощь — 5%. Тариф Премиум (10 AZN/мес) снижает сбор на платные занятия до 5%, дает приоритет в поиске и безлимитные группы.',
+            'На этапе Пилот для первых 200 студентов комиссия составляет 0%. На тарифе Стандарт (0 AZN/мес) комиссия на платные уроки — 10%, на взаимопомощь — 5%. Тариф Премиум (10 AZN/мес) снижает сбор на платные занятия до 5%, дает приоритет в поиске и безлимитные группы.',
         },
         {
           id: 'f4',
           categoryKey: 'safety',
           question: 'Что нужно для регистрации?',
           answer:
-            'Студенты любого вуза Баку могут войти через Google или университетскую почту (.edu.az, @ufaz.az, @khazar.org). При первом входе нужно выбрать университет; студенческий ID указывается по желанию.',
+            'Студенты любого вуза Азербайджана могут войти через Google или университетскую почту (.edu.az, @ufaz.az, @khazar.org). При первом входе нужно выбрать университет; студенческий ID указывается по желанию.',
         },
         {
           id: 'f5',
@@ -2452,12 +2477,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     info: {
       about: {
         eyebrow: 'О StudyBuddy',
-        title: 'Создано студентами Баку для студентов Баку.',
+        title: 'Создано студентами Азербайджана для студентов Азербайджана.',
         missionTitle: 'Наша миссия',
         missionBody:
-          'StudyBuddy объединяет проверенных студентов университетов Баку, чтобы никто не учился в одиночку. Вместо дорогих репетиторов студенты занимаются с однокурсниками и старшекурсниками за 6–10 AZN/ч или в формате взаимопомощи.',
+          'StudyBuddy объединяет проверенных студентов университетов Азербайджана, чтобы никто не учился в одиночку. Вместо дорогих репетиторов студенты занимаются с однокурсниками и старшекурсниками за 6–10 AZN/ч или в формате взаимопомощи.',
         unisTitle: 'Охваченные университеты',
-        unisBody: 'На платформе объединяются студенты ADA, BDU, UNEC, ADNSU, Хазарского университета, BANM, AzTU и UFAZ.',
+        unisBody:
+          'На платформе объединяются студенты более 45 государственных и частных вузов Азербайджана, включая БГУ, ADA, UNEC, АГУНП, Хазар, БВШН, АзТУ, UFAZ, АМУ, БИУ, АзАСУ, Карабахский университет, СГУ, ГГУ, НГУ, ЛГУ и МГУ.',
         trustTitle: 'Доверие и академическая честность',
         trustBody:
           'Участники подтверждаются через университетскую почту (.edu.az, @khazar.org, @ufaz.az) и студенческий ID. Платформа создана только для живых объяснений и подготовки — списывание запрещено.',
@@ -2509,8 +2535,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       usersCsv: 'Пользователи CSV',
       paymentsCsv: 'Платежи CSV',
-      seedCatalog: 'Заполнить каталог в базе',
-      refreshLocal: 'Обновить данные',
+      seedCatalog: 'Записать демо-каталог в базу',
+      removeSeedCatalog: 'Удалить демо-каталог из базы',
+      showDemoData: 'Восстановить демо-данные',
+      hideDemoData: 'Вернуться к реальным данным',
+      demoBannerText: 'Активен демо-просмотр: показаны временные тестовые пользователи. Посетители видят только реальные данные из базы.',
+      refreshLocal: 'Обновить реальные данные',
       logout: 'Выход админа',
       overviewTitle: 'Обзор',
       overviewSubtitle: 'Живая статистика пользователей, оборота, комиссии и распределения по вузам.',
@@ -2635,6 +2665,116 @@ const CATEGORY_MAP: Record<string, Record<Language, string>> = {
     az: 'İngilis dili & Akademik Yazı',
     en: 'English & Academic Writing',
     ru: 'Английский и академическое письмо',
+  },
+  'Kibertəhlükəsizlik & Şəbəkə': {
+    az: 'Kibertəhlükəsizlik & Şəbəkə',
+    en: 'Cybersecurity & Networking',
+    ru: 'Кибербезопасность и сети',
+  },
+  'Data Elmi & Süni İntellekt': {
+    az: 'Data Elmi & Süni İntellekt',
+    en: 'Data Science & AI',
+    ru: 'Наука о данных и ИИ',
+  },
+  'Verilənlər Bazası & SQL': {
+    az: 'Verilənlər Bazası & SQL',
+    en: 'Databases & SQL',
+    ru: 'Базы данных и SQL',
+  },
+  'Kompüter Mühəndisliyi & Elektronika': {
+    az: 'Kompüter Mühəndisliyi & Elektronika',
+    en: 'Computer Engineering & Electronics',
+    ru: 'Компьютерная инженерия и электроника',
+  },
+  'Neft-Qaz & Kimya Mühəndisliyi': {
+    az: 'Neft-Qaz & Kimya Mühəndisliyi',
+    en: 'Petroleum & Chemical Engineering',
+    ru: 'Нефтегазовая и химическая инженерия',
+  },
+  'Tibb, Anatomiya & Fiziologiya': {
+    az: 'Tibb, Anatomiya & Fiziologiya',
+    en: 'Medicine, Anatomy & Physiology',
+    ru: 'Медицина, анатомия и физиология',
+  },
+  'Əczaçılıq & Biologiya': {
+    az: 'Əczaçılıq & Biologiya',
+    en: 'Pharmacy & Biology',
+    ru: 'Фармация и биология',
+  },
+  'Kimya & Biokimya': {
+    az: 'Kimya & Biokimya',
+    en: 'Chemistry & Biochemistry',
+    ru: 'Химия и биохимия',
+  },
+  'Hüquqşünaslıq': {
+    az: 'Hüquqşünaslıq',
+    en: 'Law & Legal Studies',
+    ru: 'Юриспруденция и право',
+  },
+  'Biznes, Menecment & Marketinq': {
+    az: 'Biznes, Menecment & Marketinq',
+    en: 'Business, Management & Marketing',
+    ru: 'Бизнес, менеджмент и маркетинг',
+  },
+  'Mühasibat & Audit': {
+    az: 'Mühasibat & Audit',
+    en: 'Accounting & Audit',
+    ru: 'Бухучет и аудит',
+  },
+  'Beynəlxalq Münasibətlər & Siyasət': {
+    az: 'Beynəlxalq Münasibətlər & Siyasət',
+    en: 'International Relations & Politics',
+    ru: 'Международные отношения и политика',
+  },
+  'Memarlıq, İnşaat & Dizayn': {
+    az: 'Memarlıq, İnşaat & Dizayn',
+    en: 'Architecture, Civil Eng. & Design',
+    ru: 'Архитектура, строительство и дизайн',
+  },
+  'Psixologiya & Sosiologiya': {
+    az: 'Psixologiya & Sosiologiya',
+    en: 'Psychology & Sociology',
+    ru: 'Психология и социология',
+  },
+  'Tarix & Fəlsəfə': {
+    az: 'Tarix & Fəlsəfə',
+    en: 'History & Philosophy',
+    ru: 'История и философия',
+  },
+  'Coğrafiya & Ekologiya': {
+    az: 'Coğrafiya & Ekologiya',
+    en: 'Geography & Ecology',
+    ru: 'География и экология',
+  },
+  'Pedaqogika & Metodika': {
+    az: 'Pedaqogika & Metodika',
+    en: 'Pedagogy & Teaching Methods',
+    ru: 'Педагогика и методика',
+  },
+  'Azərbaycan dili & Ədəbiyyat': {
+    az: 'Azərbaycan dili & Ədəbiyyat',
+    en: 'Azerbaijani Language & Literature',
+    ru: 'Азербайджанский язык и литература',
+  },
+  'Xarici dillər (Alman, Fransız, Rus, Türk)': {
+    az: 'Xarici dillər (Alman, Fransız, Rus, Türk)',
+    en: 'Foreign Languages (DE, FR, RU, TR)',
+    ru: 'Иностранные языки (нем., фр., рус., тур.)',
+  },
+  'Jurnalistika, Media & PR': {
+    az: 'Jurnalistika, Media & PR',
+    en: 'Journalism, Media & PR',
+    ru: 'Журналистика, медиа и PR',
+  },
+  'Turizm & Qonaqpərvərlik': {
+    az: 'Turizm & Qonaqpərvərlik',
+    en: 'Tourism & Hospitality',
+    ru: 'Туризм и гостеприимство',
+  },
+  'Logistika, Nəqliyyat & Aqrar': {
+    az: 'Logistika, Nəqliyyat & Aqrar',
+    en: 'Logistics, Transport & Agriculture',
+    ru: 'Логистика, транспорт и агронауки',
   },
 };
 

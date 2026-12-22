@@ -30,9 +30,9 @@ import type {
   WeeklySlot,
 } from '../types';
 import {
-  ADMIN_BOOTSTRAP_EMAIL,
   db,
   handleFirestoreError,
+  isBootstrapAdminEmail,
   OperationType,
 } from './firebase';
 
@@ -50,7 +50,7 @@ function safeId(prefix: string): string {
 }
 
 export async function checkIsAdminInFirestore(uid: string, email?: string | null, emailVerified?: boolean): Promise<boolean> {
-  if (emailVerified && email?.toLowerCase() === ADMIN_BOOTSTRAP_EMAIL.toLowerCase()) {
+  if (emailVerified && isBootstrapAdminEmail(email)) {
     return true;
   }
   try {
@@ -155,7 +155,7 @@ export async function fetchPublicCatalog(): Promise<{
       commission = {
         activeGlobalMode: (data.activeGlobalMode as PlanTier) || 'standard',
         pilotActive: Boolean(data.pilotActive),
-        pilotSpotsTotal: Number(data.pilotSpotsTotal || 500),
+        pilotSpotsTotal: Number(data.pilotSpotsTotal || 200),
         pilotSpotsTaken: Number(data.pilotSpotsTaken || 0),
         pilotFeeRate: Number(data.pilotFeeRate ?? 0),
         standardFeeRate: Number(data.standardFeeRate ?? 0.1),

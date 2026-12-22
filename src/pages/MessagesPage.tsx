@@ -59,7 +59,7 @@ export function MessagesPage({
                 const isSelected = active?.id === conv.id;
                 const lastMsg = conv.messages[conv.messages.length - 1];
                 const unread = conv.messages.filter(
-                  (m) => !m.read && m.senderId !== (currentUser?.id || 'u-demo-student')
+                  (m) => !m.read && (!currentUser || m.senderId !== currentUser.id)
                 ).length;
                 return (
                   <button
@@ -126,7 +126,7 @@ export function MessagesPage({
 
               <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-[#F8FAFC]">
                 {active.messages.map((msg) => {
-                  const mine = msg.senderId === (currentUser?.id || 'u-demo-student');
+                  const mine = Boolean(currentUser && msg.senderId === currentUser.id);
                   return (
                     <div key={msg.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                       <div

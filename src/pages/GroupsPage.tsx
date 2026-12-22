@@ -14,7 +14,24 @@ interface GroupsPageProps {
   onRequireAuth: () => void;
 }
 
-const UNI_IDS = ['all', 'ADA', 'BDU', 'UNEC', 'ADNSU', 'Xəzər', 'BANM', 'UFAZ'];
+const UNI_IDS = [
+  'all',
+  'ADA',
+  'BDU',
+  'UNEC',
+  'ADNSU',
+  'Xəzər',
+  'BANM',
+  'UFAZ',
+  'BMU',
+  'ATU',
+  'AzTU',
+  'AzMİU',
+  'Qarabağ',
+  'SDU',
+  'GDU',
+  'NDU',
+];
 
 export function GroupsPage({
   groups,

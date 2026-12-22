@@ -61,6 +61,9 @@ interface AdminPageProps {
   onUpdateCommission: (patch: Partial<CommissionSettings>) => void;
   onResetDemoData: () => void;
   onSeedCatalog?: () => void;
+  onRemoveSeedCatalog?: () => void;
+  demoPreviewActive?: boolean;
+  onToggleDemoPreview?: () => void;
   onLogout: () => void;
 }
 
@@ -88,6 +91,9 @@ export function AdminPage({
   onUpdateCommission,
   onResetDemoData,
   onSeedCatalog,
+  onRemoveSeedCatalog,
+  demoPreviewActive = false,
+  onToggleDemoPreview,
   onLogout,
 }: AdminPageProps) {
   const { t, language } = useLanguage();
@@ -230,6 +236,20 @@ export function AdminPage({
               <Download className="w-3.5 h-3.5" />
               {t.admin.paymentsCsv}
             </button>
+            {onToggleDemoPreview && (
+              <button
+                type="button"
+                onClick={onToggleDemoPreview}
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer ${
+                  demoPreviewActive
+                    ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                    : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                {demoPreviewActive ? t.admin.hideDemoData : t.admin.showDemoData}
+              </button>
+            )}
             {onSeedCatalog && (
               <button
                 type="button"
@@ -240,10 +260,20 @@ export function AdminPage({
                 {t.admin.seedCatalog}
               </button>
             )}
+            {onRemoveSeedCatalog && (
+              <button
+                type="button"
+                onClick={onRemoveSeedCatalog}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {t.admin.removeSeedCatalog}
+              </button>
+            )}
             <button
               type="button"
               onClick={onResetDemoData}
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-rose-700 hover:bg-rose-50 cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               {t.admin.refreshLocal}
@@ -260,6 +290,20 @@ export function AdminPage({
         </aside>
 
         <section className="flex-1 min-w-0 space-y-6 w-full">
+          {demoPreviewActive && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
+              <p className="font-medium">{t.admin.demoBannerText}</p>
+              {onToggleDemoPreview && (
+                <button
+                  type="button"
+                  onClick={onToggleDemoPreview}
+                  className="px-3 py-1.5 rounded-lg bg-amber-900 text-white font-semibold hover:bg-amber-950 cursor-pointer shrink-0"
+                >
+                  {t.admin.hideDemoData}
+                </button>
+              )}
+            </div>
+          )}
           {tab === 'overview' && (
             <>
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">

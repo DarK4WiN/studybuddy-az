@@ -34,6 +34,18 @@ const MARQUEE_UNIS = [
   'Bakı Ali Neft Məktəbi (BANM)',
   'AzTU',
   'UFAZ',
+  'ATU (Tibb)',
+  'BMU',
+  'AzMİU',
+  'ADU',
+  'ADPU',
+  'Qarabağ Universiteti',
+  'Sumqayıt Dövlət (SDU)',
+  'Gəncə Dövlət (GDU)',
+  'Naxçıvan Dövlət (NDU)',
+  'Milli Aviasiya Akademiyası',
+  'Qərbi Kaspi Universiteti',
+  'TAU',
 ];
 
 export function HomePage({
@@ -120,7 +132,7 @@ export function HomePage({
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 lg:pt-24 lg:pb-28">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
+            <div className={featuredTutor ? 'lg:col-span-7 space-y-6' : 'lg:col-span-9 max-w-3xl space-y-6'}>
               <p className="text-xs font-medium tracking-wide text-slate-300">{t.home.heroEyebrow}</p>
               <h1
                 className="font-bold tracking-tight text-white leading-[1.08]"

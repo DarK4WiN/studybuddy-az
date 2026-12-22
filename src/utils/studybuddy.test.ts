@@ -14,7 +14,7 @@ import { createSeedState } from '../data/seed';
 const defaultCommission = {
   activeGlobalMode: 'standard' as const,
   pilotActive: true,
-  pilotSpotsTotal: 500,
+  pilotSpotsTotal: 200,
   pilotSpotsTaken: 148,
   pilotFeeRate: 0,
   standardFeeRate: 0.1,

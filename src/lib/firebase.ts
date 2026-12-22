@@ -122,5 +122,16 @@ export async function testConnection(): Promise<boolean> {
 }
 
 export const ADMIN_BOOTSTRAP_EMAIL = 'nebizade2006@gmail.com';
+export const ADMIN_BOOTSTRAP_EMAILS = [
+  'nebizade2006@gmail.com',
+  'ynebiyev7@gmail.com',
+] as const;
+
+export function isBootstrapAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return ADMIN_BOOTSTRAP_EMAILS.some((adminEmail) => adminEmail === normalized);
+}
+
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIRESTORE_DATABASE_ID = firebaseConfig.firestoreDatabaseId;
